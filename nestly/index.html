@@ -1,0 +1,1783 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+<meta name="description" content="nestly v1.0 — зардал хөтлөх ба English, Čeština хэл сурах. Дэлгэц рүү shortcut болгон нэмж болно." />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0d7a5c" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121614" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="nestly v1.0" />
+<meta name="application-name" content="nestly v1.0" />
+<link rel="manifest" href="assets/manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+<title>nestly v1.0 — Зардал ба хэл сурах</title>
+<style>
+  :root{
+    --bg:#f2f4f3; --surface:#ffffff; --surface2:#e9edeb; --ink:#17211c; --muted:#5c6a62;
+    --line:#d8dedb; --green:#0d7a5c; --green-soft:#e2f2ec; --blue:#2456a6; --blue-soft:#e6edf8;
+    --amber:#b45309; --amber-soft:#fbf0dd; --red:#b3261e; --red-soft:#fbe9e7;
+    --emerald-600:#059669; --amber-600:#d97706; --red-600:#dc2626;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121614; --surface:#1c2220; --surface2:#262e2a; --ink:#e8edea; --muted:#9fb0a6;
+      --line:#333d38; --green:#3ec79e; --green-soft:#17352b; --blue:#7aa5e8; --blue-soft:#1d2c47;
+      --amber:#e8a04c; --amber-soft:#3a2c14; --red:#f0837c; --red-soft:#3d201d;
+      --emerald-600:#34d399; --amber-600:#fbbf24; --red-600:#f87171;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),textarea{ min-height:36px; }
+  button{cursor:pointer; font:inherit}
+  .wrap{max-width:880px; margin:0 auto; padding:16px 16px 40px}
+  /* Top switcher */
+  .switcher{display:flex; gap:6px; background:var(--surface2); border-radius:999px; padding:5px; margin:6px 0 18px}
+  .switcher button{flex:1; border:0; background:transparent; color:var(--muted); border-radius:999px; padding:10px 8px; font-weight:600; font-size:16px; display:flex; align-items:center; justify-content:center; gap:8px}
+  .switcher button.active{background:var(--surface); color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.14)}
+  .switcher svg{width:20px;height:20px;flex:none}
+  /* Cards & layout */
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:14px}
+  .card h2{margin:0 0 4px; font-size:19px}
+  .card h3{margin:0 0 6px; font-size:16px}
+  .muted{color:var(--muted); font-size:14px}
+  .big-total{font-size:40px; font-weight:700; letter-spacing:-.5px; line-height:1.1}
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  .grow{flex:1}
+  .btn{border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:10px; padding:8px 14px; font-weight:600}
+  .btn.primary{background:var(--green); border-color:var(--green); color:#fff}
+  .btn.blue{background:var(--blue); border-color:var(--blue); color:#fff}
+  .btn.ghost{border-color:transparent; background:transparent; color:var(--muted)}
+  .btn.small{padding:4px 10px; min-height:36px; font-size:14px}
+  .btn:disabled{opacity:.45; cursor:default}
+  @media (prefers-color-scheme: dark){ .btn.primary,.btn.blue{color:#0d1512} }
+  .pill{display:inline-block; padding:3px 10px; border-radius:999px; font-size:13px; font-weight:600; background:var(--surface2); color:var(--muted)}
+  .pill.green{background:var(--green-soft); color:var(--green)}
+  .pill.blue{background:var(--blue-soft); color:var(--blue)}
+  .pill.amber{background:var(--amber-soft); color:var(--amber)}
+  /* Expense */
+  .monthnav{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .monthnav button{width:40px; border-radius:10px; border:1px solid var(--line); background:var(--surface); font-size:18px}
+  .bar-row{display:grid; grid-template-columns:110px 1fr 92px; gap:10px; align-items:center; padding:6px 0; font-size:14px}
+  .bar-track{height:12px; background:var(--surface2); border-radius:6px; overflow:hidden}
+  .bar-fill{height:100%; border-radius:6px; background:var(--green)}
+  .bar-amt{text-align:right; font-variant-numeric:tabular-nums; font-weight:600}
+  .progress-track{height:10px; background:var(--surface2); border-radius:5px; overflow:hidden; margin-top:8px}
+  .progress-fill{height:100%; background:var(--green)}
+  .progress-fill.over{background:var(--red-600)}
+  form.exp{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  form.exp .full{grid-column:1/-1}
+  label.f{display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:4px}
+  input,select,textarea{width:100%; border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:var(--surface); color:var(--ink); font:inherit}
+  textarea{resize:vertical}
+  .day-group{margin-top:14px}
+  .day-head{font-weight:700; font-size:14px; color:var(--muted); display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:4px}
+  .exp-item{display:flex; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line)}
+  .exp-item:last-child{border-bottom:0}
+  .cat-dot{width:12px;height:12px;border-radius:50%;flex:none}
+  .exp-amt{font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .icon-btn{border:0; background:transparent; color:var(--muted); padding:6px; min-height:36px; min-width:36px; border-radius:8px}
+  .empty{padding:22px 10px; text-align:center; color:var(--muted)}
+  .lang-switch{display:flex; gap:6px}
+  .lang-switch button{border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:6px 12px; font-weight:600; color:var(--muted)}
+  .lang-switch button.active{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+  /* Language section */
+  .subnav{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px}
+  .subnav button{border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:8px 14px; font-weight:600}
+  .subnav button.active{background:var(--blue); border-color:var(--blue); color:#fff}
+  @media (prefers-color-scheme: dark){ .subnav button.active{color:#0d1512} }
+  .lang-toggle{display:flex; gap:6px; background:var(--surface2); border-radius:999px; padding:4px}
+  .lang-toggle button{border:0; background:transparent; border-radius:999px; padding:7px 16px; font-weight:600; color:var(--muted)}
+  .lang-toggle button.active{background:var(--surface); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .lesson{border:1px solid var(--line); border-radius:12px; padding:13px 14px; margin-bottom:10px; background:var(--surface)}
+  .lesson-head{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
+  .lesson-title{font-weight:700; font-size:16px}
+  .flash-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:10px}
+  .flash{border:1px solid var(--line); border-radius:12px; padding:14px 12px; min-height:104px; cursor:pointer; background:var(--surface2); text-align:left; width:100%; color:var(--ink)}
+  .flash .w{font-size:19px; font-weight:700; display:block}
+  .flash .t{font-size:14px; color:var(--muted); display:block; margin-top:4px}
+  .flash .e{font-size:13px; color:var(--muted); display:block; margin-top:6px; font-style:italic}
+  .flash .hint{font-size:12px; color:var(--muted); display:block; margin-top:8px}
+  .grammar{background:var(--blue-soft); border-radius:12px; padding:14px; margin-top:14px}
+  .grammar h4{margin:0 0 6px; font-size:15px; color:var(--blue)}
+  .grammar ul{margin:6px 0 0 18px; padding:0}
+  .task{background:var(--amber-soft); border-radius:12px; padding:14px; margin-top:14px}
+  .task h4{margin:0 0 6px; font-size:15px; color:var(--amber)}
+  .phrase-big{font-size:21px; font-weight:700; margin:6px 0 2px}
+  .new-assign{border-color:var(--green)}
+  .saved-note{font-size:13px; color:var(--muted); text-align:center; margin:-8px 0 14px}
+  /* Backup reminder, recurring, monthly report */
+  .backup-reminder{background:var(--amber-soft); border-color:var(--amber)}
+  .backup-reminder h3{color:var(--amber)}
+  .toggle-btn{border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:8px 14px; font-weight:600}
+  .toggle-btn.active{background:var(--green-soft); border-color:var(--green); color:var(--green)}
+  .report-row{display:grid; grid-template-columns:1fr auto; gap:4px 14px; align-items:baseline; padding:10px 0; border-bottom:1px solid var(--line)}
+  .report-row:last-of-type{border-bottom:0}
+  .report-amt{font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap}
+  .report-diff{font-size:13px; text-align:right; font-variant-numeric:tabular-nums}
+  .diff-good{color:var(--green)} .diff-bad{color:var(--red)}
+  .report-cat .bar-row{grid-template-columns:104px 1fr 132px}
+  @media (max-width:560px){ .report-cat .bar-row{grid-template-columns:84px 1fr 116px; font-size:13px} .report-amt{font-size:19px} }
+  .rec-item{display:flex; gap:10px; align-items:flex-start; padding:11px 0; border-bottom:1px solid var(--line)}
+  .rec-item:last-child{border-bottom:0}
+  .rec-actions{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+  /* Install / add shortcut */
+  .install-card{border-color:var(--green); background:var(--green-soft)}
+  .install-head{display:flex; gap:12px; align-items:flex-start}
+  .install-icon{width:52px; height:52px; border-radius:12px; flex:none; display:block}
+  .install-steps{margin:12px 0 0; padding:12px 14px; background:var(--surface); border:1px solid var(--line); border-radius:12px}
+  .install-steps h4{margin:0 0 6px; font-size:15px}
+  .install-steps ol{margin:6px 0 10px 20px; padding:0}
+  .install-steps ol:last-child{margin-bottom:0}
+  .install-steps li{margin-bottom:4px}
+  .install-done{color:var(--green); font-weight:700}
+  .q-block{margin-bottom:16px}
+  .q-text{font-weight:600; margin-bottom:8px}
+  .opt{display:block; width:100%; text-align:left; border:1px solid var(--line); background:var(--surface); border-radius:10px; padding:10px 12px; margin-bottom:8px; color:var(--ink)}
+  .opt.selected{border-color:var(--blue); background:var(--blue-soft)}
+  .opt.correct{border-color:var(--emerald-600); background:var(--green-soft)}
+  .opt.wrong{border-color:var(--red-600); background:var(--red-soft)}
+  .opt.dont-know{border-style:dashed; color:var(--muted); font-style:italic}
+  .opt.dont-know.selected{border-color:var(--amber); background:var(--amber-soft); color:var(--amber)}
+  .opt.dont-know-picked{border-color:var(--amber); background:var(--amber-soft); color:var(--amber)}
+  .score-big{font-size:32px; font-weight:700}
+  .hist-item{display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px}
+  .hist-item:last-child{border-bottom:0}
+  .level-row{display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 2px}
+  .level-row .pill{font-size:14px; padding:5px 12px}
+  .hidden{display:none !important}
+  /* Widget */
+  #widget{display:none}
+  html[data-hatch-view="widget"] #app{display:none}
+  html[data-hatch-view="widget"] #widget{display:block}
+  html[data-hatch-view="widget"] body{padding:0}
+  .w-box{padding:16px 12px 12px; height:100vh; display:flex; flex-direction:column; gap:6px; overflow:hidden}
+  .w-label{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700}
+  .w-total{font-size:30px; line-height:34px; font-weight:500}
+  .w-sub{font-size:13px; color:var(--muted); line-height:18px}
+  .w-phrase{font-size:14px; line-height:20px; font-weight:600}
+  .w-chart{display:flex; align-items:flex-end; gap:5px; height:40px; margin:4px 0 18px}
+  .w-chart .col{flex:1; background:var(--surface2); border-radius:4px 4px 0 0; position:relative; min-height:4px}
+  .w-chart .col span{position:absolute; bottom:-17px; left:0; right:0; text-align:center; font-size:11px; line-height:13px; color:var(--muted)}
+  html[data-hatch-size="large"] .w-total{font-size:48px; line-height:52px}
+  html[data-hatch-size="large"] .w-chart{height:90px}
+  html[data-hatch-size="small"] .w-chart, html[data-hatch-size="watch"] .w-chart, html[data-hatch-size="watch_round"] .w-chart{display:none}
+  html[data-hatch-size="small"] #wPhraseTr, html[data-hatch-size="medium"] #wPhraseTr{display:none}
+  html[data-hatch-size="small"] .w-box, html[data-hatch-size="medium"] .w-box{gap:3px; padding-top:12px}
+  html[data-hatch-size="medium"] .w-chart{height:28px; margin-bottom:16px}
+  html[data-hatch-size="small"] .w-total{font-size:26px; line-height:30px}
+  html[data-hatch-size="watch"] .w-box, html[data-hatch-size="watch_round"] .w-box{background:#000; color:#fff; align-items:center; text-align:center; justify-content:center}
+  html[data-hatch-size="watch_round"] .w-box{border-radius:50%}
+</style>
+</head>
+<body>
+
+<!-- ============ WIDGET ============ -->
+<section id="widget" aria-label="Widget">
+  <div class="w-box">
+    <div class="w-label">Энэ сарын зардал</div>
+    <div class="w-total" id="wTotal">0 Kč</div>
+    <div class="w-sub" id="wToday">Өнөөдөр: 0 Kč</div>
+    <div class="w-chart" id="wChart"></div>
+    <div class="w-label">Өнөөдрийн хэллэг</div>
+    <div class="w-phrase" id="wPhrase"></div>
+    <div class="w-sub" id="wPhraseTr"></div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<main id="app" class="wrap">
+  <div class="switcher" role="tablist" aria-label="Хэсэг солих">
+    <button id="tabExp" class="active" onclick="showMain('exp')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2"/></svg>
+      Зардал ба орлого
+    </button>
+    <button id="tabLang" onclick="showMain('lang')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+      Хэл сурах
+    </button>
+  </div>
+  <p class="saved-note">Таны зардал, орлого, хичээл, даалгавар энэ төхөөрөмжийн браузер дээр хадгалагдана — линкээ дахин нээхэд хэвээрээ байна.</p>
+
+  <!-- ======== ADD SHORTCUT / INSTALL ======== -->
+  <div class="card install-card" id="installCard">
+    <div class="install-head">
+      <img class="install-icon" src="assets/icon-192.png" alt="" width="52" height="52" />
+      <div class="grow">
+        <h2 style="margin:0">Дэлгэц рүү нэмэх</h2>
+        <p class="muted" style="margin:4px 0 0">Энэ линкийг утас, компьютерийнхаа дэлгэц рүү shortcut болгон нэмбэл, апп шиг нэг дарж нээнэ. Таны зардал, хичээл хэвээрээ хадгалагдана.</p>
+      </div>
+      <button class="icon-btn" id="btnInstallClose" onclick="dismissInstall()" aria-label="Хаах">✕</button>
+    </div>
+    <div id="installMain">
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary grow" id="btnInstall" onclick="installApp()">Дэлгэц рүү нэмэх</button>
+        <button class="btn" id="btnInstallHow" onclick="toggleInstallSteps()">Хэрхэн нэмэх вэ?</button>
+      </div>
+      <p class="muted" id="installHint" style="margin:10px 0 0"></p>
+      <p class="muted" style="margin:8px 0 0">Энэ хуудсыг нүүр дэлгэцэндээ нэмбэл <b>nestly v1.0</b> нэртэй, ягаан түрийвчтэй дүрс гарна — таны зардал, хичээл энэ төхөөрөмж дээр хадгалагдана.</p>
+      <div class="install-steps hidden" id="installSteps"></div>
+    </div>
+    <p class="install-done hidden" id="installDone" style="margin:12px 0 0">Аль хэдийн дэлгэц рүү нэмсэн байна ✓ — одоо та апп шиг нээж байна.</p>
+  </div>
+
+  <!-- ======== EXPENSE VIEW ======== -->
+  <section id="viewExp">
+    <div id="backupReminder"></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div class="lang-switch" id="uiLangSwitch">
+          <button data-ui="mn" class="active" onclick="setUiLang('mn')">Монгол</button>
+          <button data-ui="en" onclick="setUiLang('en')">English</button>
+          <button data-ui="cs" onclick="setUiLang('cs')">Čeština</button>
+        </div>
+      </div>
+      <div class="monthnav" style="margin-top:10px">
+        <button onclick="moveMonth(-1)" aria-label="Өмнөх сар">‹</button>
+        <h2 id="monthLabel" style="margin:0"></h2>
+        <button onclick="moveMonth(1)" aria-label="Дараагийн сар">›</button>
+      </div>
+      <div class="muted" id="lblTotal" style="margin-top:12px"></div>
+      <div class="big-total" id="monthTotal">0 Kč</div>
+      <div class="muted" id="todayLine"></div>
+      <div class="muted" id="lblIncomeTotal" style="margin-top:16px"></div>
+      <div id="monthIncome" style="font-size:32px; font-weight:700; line-height:1.1; color:var(--green)">0 Kč</div>
+      <div class="muted" id="todayIncomeLine"></div>
+      <div class="muted" id="lblBalance" style="margin-top:14px"></div>
+      <div id="monthBalance" style="font-size:32px; font-weight:700; line-height:1.1">0 Kč</div>
+      <div id="budgetBlock" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card" id="reportCard">
+      <h3>Сарын тайлан</h3>
+      <div id="monthlyReport"></div>
+    </div>
+
+    <div class="card">
+      <h3 id="lblBreakdown"></h3>
+      <div id="breakdown"></div>
+    </div>
+
+    <div class="card">
+      <h3 id="lblAdd"></h3>
+      <form class="exp" id="expForm" onsubmit="return saveExpense(event)">
+        <div>
+          <label class="f" for="fAmount" id="lblAmount"></label>
+          <input id="fAmount" type="number" min="0" step="1" required inputmode="numeric" placeholder="0" />
+        </div>
+        <div>
+          <label class="f" for="fCat" id="lblCat"></label>
+          <select id="fCat"></select>
+        </div>
+        <div>
+          <label class="f" for="fDate" id="lblDate"></label>
+          <input id="fDate" type="date" required />
+        </div>
+        <div>
+          <label class="f" for="fNote" id="lblNote"></label>
+          <input id="fNote" type="text" placeholder="" />
+        </div>
+        <div class="full row">
+          <button type="button" class="toggle-btn" id="btnRecurringToggle" aria-pressed="false" onclick="toggleExpenseRecurring()">↻ Сар бүр давтах</button>
+          <span class="muted" id="recurringToggleHint">Түрээс, утасны төлбөр шиг сар бүр давтагддаг бол тэмдэглээрэй.</span>
+        </div>
+        <div class="full row">
+          <button type="submit" class="btn primary grow" id="btnSave"></button>
+          <button type="button" class="btn hidden" id="btnCancelEdit" onclick="cancelEdit()"></button>
+        </div>
+      </form>
+      <div style="margin-top:16px; border-top:1px solid var(--line); padding-top:12px">
+        <label class="f" for="fBudget" id="lblBudget"></label>
+        <div class="row">
+          <input id="fBudget" type="number" min="0" step="100" class="grow" style="flex:1" placeholder="0" />
+          <button class="btn" onclick="saveBudget()" id="btnBudget"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 id="lblAddIncome"></h3>
+      <form class="exp" id="incForm" onsubmit="return saveIncome(event)">
+        <div>
+          <label class="f" for="iAmount" id="lblIncAmount"></label>
+          <input id="iAmount" type="number" min="0" step="1" required inputmode="numeric" placeholder="0" />
+        </div>
+        <div>
+          <label class="f" for="iSource" id="lblIncSource"></label>
+          <select id="iSource"></select>
+        </div>
+        <div>
+          <label class="f" for="iDate" id="lblIncDate"></label>
+          <input id="iDate" type="date" required />
+        </div>
+        <div>
+          <label class="f" for="iNote" id="lblIncNote"></label>
+          <input id="iNote" type="text" placeholder="" />
+        </div>
+        <div class="full row">
+          <button type="submit" class="btn primary grow" id="btnSaveInc"></button>
+          <button type="button" class="btn hidden" id="btnCancelIncEdit" onclick="cancelIncEdit()"></button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card" id="recurringCard">
+      <h3>Давтагддаг зардал</h3>
+      <p class="muted" style="margin-top:0">Түрээс, утасны төлбөр зэрэг сар бүрийн тогтмол зардал. Тогтоосон өдөр нь ирэхэд апп тухайн сард нэг удаа автоматаар нэмнэ — давхардуулахгүй.</p>
+      <div id="recurringList"></div>
+      <form class="exp" id="recForm" onsubmit="return saveRecurring(event)" style="margin-top:14px; border-top:1px solid var(--line); padding-top:14px">
+        <div>
+          <label class="f" for="rNote">Нэр</label>
+          <input id="rNote" type="text" placeholder="Жишээ нь: Түрээс" />
+        </div>
+        <div>
+          <label class="f" for="rAmount">Дүн (Kč)</label>
+          <input id="rAmount" type="number" min="0" step="1" required inputmode="numeric" placeholder="0" />
+        </div>
+        <div>
+          <label class="f" for="rCat">Ангилал</label>
+          <select id="rCat"></select>
+        </div>
+        <div>
+          <label class="f" for="rDay">Сар бүрийн өдөр (1–31)</label>
+          <input id="rDay" type="number" min="1" max="31" step="1" required inputmode="numeric" placeholder="1" />
+        </div>
+        <div class="full row">
+          <button type="submit" class="btn primary grow" id="btnSaveRecurring">Давтагддаг зардал нэмэх</button>
+          <button type="button" class="btn hidden" id="btnCancelRecurringEdit" onclick="cancelRecurringEdit()">Болих</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 id="lblList"></h3>
+      <div id="expList"></div>
+    </div>
+
+    <div class="card">
+      <h3 id="lblIncList"></h3>
+      <div id="incList"></div>
+    </div>
+
+    <div class="card" id="backupCard">
+      <h3>Нөөцлөх ба сэргээх</h3>
+      <p class="muted" style="margin-top:0">Таны өгөгдөл зөвхөн энэ төхөөрөмжийн браузер дээр хадгалагддаг. Нөөц файлаа татаж аваад найдвартай газар хадгалбал, утас солих эсвэл браузерын өгөгдөл устах үед тэр файлаасаа бүх зүйлээ сэргээж чадна.</p>
+      <p class="muted" id="lastBackupLine" style="margin-top:0"></p>
+      <div class="row">
+        <button class="btn primary grow" onclick="downloadBackup()">Нөөц татах</button>
+        <button class="btn grow" onclick="pickBackupFile()">Нөөцөөс сэргээх</button>
+      </div>
+      <input type="file" id="backupFile" accept=".json,application/json" class="hidden" onchange="onBackupFileChosen(event)" />
+      <div id="restoreConfirm" class="hidden" style="margin-top:12px; background:var(--amber-soft); border-radius:12px; padding:12px 14px">
+        <p style="margin:0 0 10px"><b>Итгэлтэй байна уу?</b> Сэргээвэл одоогийн зардал, орлого, төсөв, хичээлийн явц энэ нөөц файлынхаар бүрэн солигдоно.</p>
+        <div class="row">
+          <button class="btn primary" onclick="confirmRestore()">Тийм, сэргээх</button>
+          <button class="btn" onclick="cancelRestore()">Болих</button>
+        </div>
+      </div>
+      <div id="backupMsg" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- ======== LANGUAGE VIEW ======== -->
+  <section id="viewLang" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div class="lang-toggle" role="group" aria-label="Сурах хэл">
+          <button id="ltEn" class="active" onclick="setLearnLang('en')">English</button>
+          <button id="ltCs" onclick="setLearnLang('cs')">Čeština</button>
+        </div>
+        <span class="pill blue" id="curLevelPill">Түвшин: A1</span>
+      </div>
+      <div class="muted" style="margin-top:8px" id="langIntro"></div>
+    </div>
+
+    <div class="subnav">
+      <button data-sub="lessons" class="active" onclick="showSub('lessons')">Хичээл</button>
+      <button data-sub="daily" onclick="showSub('daily')">Өдрийн даалгавар</button>
+      <button data-sub="placement" onclick="showSub('placement')">Түвшин тогтоох тест</button>
+      <button data-sub="progress" onclick="showSub('progress')">Явц</button>
+    </div>
+
+    <!-- Lessons list -->
+    <div id="subLessons">
+      <div id="lessonList"></div>
+      <div id="lessonDetail" class="hidden"></div>
+    </div>
+
+    <!-- Daily tasks -->
+    <div id="subDaily" class="hidden">
+      <div id="newAssignWrap"></div>
+      <div class="card">
+        <h2>Өнөөдрийн хэллэг</h2>
+        <div class="phrase-big" id="dailyPhrase"></div>
+        <div class="muted" id="dailyPhraseTr"></div>
+      </div>
+      <div class="card">
+        <h3>1. Хэлц үг цээжлэх</h3>
+        <p class="muted">Өнөөдрийн хэлц үгс — картыг дарж орчуулгыг нь харж, цээжилсэн бол тэмдэглээрэй.</p>
+        <div class="flash-grid" id="dailyWords"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="btnMemoDone" onclick="markDailyMemo()">Цээжилсэн гэж тэмдэглэх</button>
+          <span class="pill green hidden" id="memoDonePill">Дууссан</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>2. Өгүүлбэр зохиох</h3>
+        <p class="muted" id="dailySentencePrompt"></p>
+        <textarea id="dailySentence" rows="3" placeholder="Өгүүлбэрээ энд бичээрэй..."></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="btn blue" onclick="checkDailySentence()">Шалгах</button>
+          <button class="btn" onclick="toggleModel('dailyModel')">Загвар хариулт харах</button>
+          <span class="pill green hidden" id="sentenceDonePill">Дууссан</span>
+        </div>
+        <div class="hidden" id="dailyModel" style="margin-top:10px"></div>
+        <div id="dailySentenceFeedback" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <!-- Placement -->
+    <div id="subPlacement" class="hidden">
+      <div class="card" id="placementIntro">
+        <h2>Түвшин тогтоох тест</h2>
+        <p class="muted">12 асуултад хариулаарай. Мэдэхгүй бол таамаглан сонгохгүй, <b>«Мэдэхгүй»</b> гэж шударгаар тэмдэглээрэй — түвшин тань илүү бодитоор гарна. Дүн гарч, хичээлүүд тань түвшнээсээ эхэлнэ.</p>
+        <button class="btn blue" onclick="startPlacement()">Тест эхлүүлэх</button>
+      </div>
+      <div class="card hidden" id="placementQuiz"></div>
+      <div class="card hidden" id="placementResult"></div>
+    </div>
+
+    <!-- Progress -->
+    <div id="subProgress" class="hidden">
+      <div class="card">
+        <h2>Явц</h2>
+        <div id="progressSummary"></div>
+      </div>
+      <div class="card">
+        <h3>7 хоногийн давталт шалгалт</h3>
+        <p class="muted" id="weeklyLine"></p>
+        <button class="btn blue" id="btnWeekly" onclick="startWeekly()">Давталт шалгалт өгөх</button>
+        <div id="weeklyQuiz" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h3>Тестийн түүх</h3>
+        <div id="historyList"></div>
+      </div>
+    </div>
+
+    <!-- Lesson / weekly quiz overlay area -->
+    <div class="card hidden" id="quizCard"></div>
+  </section>
+</main>
+
+<script>
+/* ================= DATA ================= */
+var CATS = [
+  {id:'food',  color:'#e07b39', mn:'Хоол хүнс', en:'Food', cs:'Jídlo'},
+  {id:'trans', color:'#3b82c4', mn:'Тээвэр', en:'Transport', cs:'Doprava'},
+  {id:'home',  color:'#8b5cf6', mn:'Гэр, түрээс', en:'Home & rent', cs:'Domov a nájem'},
+  {id:'fun',   color:'#e05299', mn:'Зугаа цэнгэл', en:'Entertainment', cs:'Zábava'},
+  {id:'shop',  color:'#0d9488', mn:'Худалдаа', en:'Shopping', cs:'Nákupy'},
+  {id:'other', color:'#8a938e', mn:'Бусад', en:'Other', cs:'Ostatní'}
+];
+var INC_SOURCES = [
+  {id:'salary', color:'#0d7a5c', mn:'Цалин', en:'Salary', cs:'Plat'},
+  {id:'business', color:'#2456a6', mn:'Бизнес', en:'Business', cs:'Podnikání'},
+  {id:'extra', color:'#7c3aed', mn:'Нэмэлт орлого', en:'Extra income', cs:'Vedlejší příjem'},
+  {id:'gift', color:'#e07b39', mn:'Бэлэг, тусламж', en:'Gift / help', cs:'Dar / pomoc'},
+  {id:'other', color:'#8a938e', mn:'Бусад', en:'Other', cs:'Ostatní'}
+];
+var UI = {
+  mn:{total:'Сарын нийт зардал', incomeTotal:'Сарын нийт орлого', balance:'Үлдэгдэл (Орлого − Зардал)', breakdown:'Ангиллаар задрах', add:'Зардал нэмэх', edit:'Зардал засах', addIncome:'Орлого нэмэх', editIncome:'Орлого засах', amount:'Дүн (Kč)', cat:'Ангилал', source:'Эх үүсвэр', date:'Огноо', note:'Тэмдэглэл', save:'Хадгалах', update:'Шинэчлэх', cancel:'Болих', budget:'Сарын төсөв (Kč)', setBudget:'Төсөв тогтоох', list:'Зардлын жагсаалт', incList:'Орлогын жагсаалт', empty:'Энэ сард зардал байхгүй байна.', incEmpty:'Энэ сард орлого байхгүй байна.', today:'Өнөөдөр', spent:'зарцуулсан', of:'/', over:'Төсвөөс хэтэрсэн', left:'үлдсэн', months:['1-р сар','2-р сар','3-р сар','4-р сар','5-р сар','6-р сар','7-р сар','8-р сар','9-р сар','10-р сар','11-р сар','12-р сар']},
+  en:{total:'Total spending this month', incomeTotal:'Total income this month', balance:'Balance (Income − Expenses)', breakdown:'Breakdown by category', add:'Add expense', edit:'Edit expense', addIncome:'Add income', editIncome:'Edit income', amount:'Amount (Kč)', cat:'Category', source:'Source', date:'Date', note:'Note', save:'Save', update:'Update', cancel:'Cancel', budget:'Monthly budget (Kč)', setBudget:'Set budget', list:'Expenses', incList:'Income', empty:'No expenses this month yet.', incEmpty:'No income this month yet.', today:'Today', spent:'spent', of:'of', over:'over budget by', left:'left', months:['January','February','March','April','May','June','July','August','September','October','November','December']},
+  cs:{total:'Celkové výdaje za měsíc', incomeTotal:'Celkový příjem za měsíc', balance:'Zůstatek (Příjem − Výdaje)', breakdown:'Rozdělení podle kategorií', add:'Přidat výdaj', edit:'Upravit výdaj', addIncome:'Přidat příjem', editIncome:'Upravit příjem', amount:'Částka (Kč)', cat:'Kategorie', source:'Zdroj', date:'Datum', note:'Poznámka', save:'Uložit', update:'Aktualizovat', cancel:'Zrušit', budget:'Měsíční rozpočet (Kč)', setBudget:'Nastavit rozpočet', list:'Seznam výdajů', incList:'Seznam příjmů', empty:'Tento měsíc zatím žádné výdaje.', incEmpty:'Tento měsíc zatím žádný příjem.', today:'Dnes', spent:'utraceno', of:'z', over:'nad rozpočet o', left:'zbývá', months:['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec']}
+};
+
+/* ---- Хэлний хичээлийн өгөгдөл: 2 хэл, 4 түвшин, түвшин бүрд 2 хичээл, хичээл бүрд 4 үг = 64 карт ---- */
+var LEVELS = ['A1','A2','B1','B2'];
+var LESSONS = {
+en:[
+ {lv:'A1', title:'Мэндчилгээ ба танилцах',
+  words:[['hello','сайн байна уу','Hello, my name is Anna.'],['friend','найз','My friend lives in Prague.'],['name','нэр','What is your name?'],['morning','өглөө','I drink tea in the morning.']],
+  grammar:{t:'Дүрмийн хичээл: "be" үйл үг — am / is / are', body:'"Be" үйл үг нь хэн, юу болохыг хэлнэ. I → am, he/she/it → is, you/we/they → are.', ex:['I am a student.','She is my friend.','They are happy.'],
+   q:{q:'"She ___ my friend."', opts:['am','is','are'], a:1}},
+  phrases:[['Good morning!','Өглөөний мэнд!'],['Nice to meet you.','Танилцсандаа баяртай байна.']],
+  sentence:{words:['name','friend'], model:'My name is Bold and my friend is Sara.'}},
+ {lv:'A1', title:'Өдөр тутмын зүйлс',
+  words:[['water','ус','Please give me some water.'],['bread','талх','We buy bread every day.'],['house','байшин / гэр','Their house is big.'],['day','өдөр','Today is a sunny day.']],
+  grammar:{t:'Дүрмийн хичээл: a / an', body:'"A" нь гийгүүлэгч үсгээр эхэлсэн үгийн өмнө, "an" нь эгшиг үсгээр (a, e, i, o, u) эхэлсэн үгийн өмнө хэрэглэгдэнэ.', ex:['a house','an apple','a sunny day'],
+   q:{q:'"I see ___ apple."', opts:['a','an','the'], a:1}},
+  phrases:[['Thank you very much.','Маш их баярлалаа.'],['See you tomorrow.','Маргааш уулзъя.']],
+  sentence:{words:['bread','water'], model:'I buy bread and drink water every day.'}},
+ {lv:'A2', title:'Аялал ба тээвэр',
+  words:[['journey','аялал','The journey was long.'],['ticket','тасалбар','I bought a train ticket.'],['station','өртөө / буудал','The station is near my house.'],['map','газрын зураг','Look at the map.']],
+  grammar:{t:'Дүрмийн хичээл: өнгөрсөн цаг (Past Simple)', body:'Энэ үйлдэл өнгөрсөнд болоод дууссаныг хэлнэ. Олон үйл үг "-ed" нэмэх ба зөв бус хэлбэрүүд (go→went, buy→bought) байна.', ex:['We travelled by train.','I bought a ticket.','She went to Brno.'],
+   q:{q:'"Yesterday I ___ a ticket."', opts:['buy','bought','buys'], a:1}},
+  phrases:[['Where is the station?','Буудал хаана байна вэ?'],['One ticket, please.','Нэг тасалбар өгнө үү.']],
+  sentence:{words:['ticket','station'], model:'I bought a ticket at the station.'}},
+ {lv:'A2', title:'Ажил ба сургууль',
+  words:[['job','ажил','He has a new job.'],['meeting','хурал / уулзалт','The meeting starts at nine.'],['office','оффис','My office is in the centre.'],['learn','сурах','I learn English every day.']],
+  grammar:{t:'Дүрмийн хичээл: ирээдүй — "going to"', body:'Төлөвлөсөн ирээдүйн үйлдэлд "be + going to + үйл үг" хэрэглэгдэнэ.', ex:['I am going to learn Czech.','We are going to travel.','She is going to work.'],
+   q:{q:'"Tomorrow we ___ visit Brno."', opts:['are going to','goes','went'], a:0}},
+  phrases:[['What do you do?','Та ямар ажил хийдэг вэ?'],['I am a student.','Би оюутан.']],
+  sentence:{words:['learn','job'], model:'I learn English because I want a good job.'}},
+ {lv:'B1', title:'Санаа бодол илэрхийлэх',
+  words:[['opinion','санаа бодол','In my opinion, it is true.'],['however','гэхдээ / харин','It rained; however, we went out.'],['decide','шийдвэр гаргах','We decided to stay.'],['experience','туршлага','She has a lot of experience.']],
+  grammar:{t:'Дүрмийн хичээл: харьцуулах зэрэг (Comparatives)', body:'2 зүйлийг харьцуулахад тэмдэг нэрэнд "-er" нэмэг (big→bigger) эсвэл "more" хэрэглэгдэнэ (more interesting). Араас нь "than" орно.', ex:['Prague is bigger than Brno.','This book is more interesting.'],
+   q:{q:'"Brno is smaller ___ Prague."', opts:['then','than','that'], a:1}},
+  phrases:[['In my opinion...','Миний бодлоор...'],['I agree with you.','Би тантай санал нэг байна.']],
+  sentence:{words:['opinion','however'], model:'In my opinion the plan is good; however, it is expensive.'}},
+ {lv:'B1', title:'Эрүүл мэнд',
+  words:[['health','эрүүл мэнд','Health is very important.'],['exercise','дасгал хөдөлгөөн','Exercise keeps you healthy.'],['advice','зөвлөгөө','The doctor gave me advice.'],['enough','хангалттай','Did you sleep enough?']],
+  grammar:{t:'Дүрмийн хичээл: should / must', body:'"Should" нь зөвлөгөө (ингэвэл дээр), "must" нь заавал хийх шаардлагыг илэрхийлнэ.', ex:['You should rest.','You must stop at a red light.'],
+   q:{q:'"You feel ill. You ___ see a doctor."', opts:['should','yesterday','very'], a:0}},
+  phrases:[['How do you feel?','Биеийн байдал ямар байна вэ?'],['Take care of yourself.','Биеэ бодоорой.']],
+  sentence:{words:['exercise','health'], model:'Exercise is good for your health.'}},
+ {lv:'B2', title:'Нийгэм ба улс төр',
+  words:[['society','нийгэм','Society is changing fast.'],['government','засгийн газар','The government announced new rules.'],['increase','өсөх / нэмэгдэх','Prices increase every year.'],['although','хэдий ч / боловч','Although it was late, we continued.']],
+  grammar:{t:'Дүрмийн хичээл: нөхцөлтэй өгүүлбэр (Conditionals)', body:'"If + present simple, will + үйл үг" нь бодит ирээдүйн нөхцөлийг илэрхийлнэ: If it rains, we will stay home.', ex:['If you study, you will pass.','If we save money, we will travel.'],
+   q:{q:'"If it rains tomorrow, we ___ at home."', opts:['will stay','stayed','stays yesterday'], a:0}},
+  phrases:[['As a result...','Үр дүнд нь...'],['On the other hand...','Нөгөө талаас...']],
+  sentence:{words:['although','increase'], model:'Although prices increase, people still travel.'}},
+ {lv:'B2', title:'Бизнес ба аж үйлдвэр',
+  words:[['customer','үйлчлүүлэгч','Every customer is important.'],['profit','ашиг','The company made a profit.'],['develop','хөгжүүлэх','They develop new software.'],['require','шаардах','This job requires experience.']],
+  grammar:{t:'Дүрмийн хичээл: идэвхтэй бус хэлбэр (Passive)', body:'Үйлдлийг хийсэн хүн нь биш, үйлдэл нь чухал үед "be + өнгөрсөн оролцоо" хэрэглэгдэнэ: The car was built in 2020.', ex:['English is spoken here.','The bridge was built in 1900.'],
+   q:{q:'"This house ___ in 1998."', opts:['was built','build','building now'], a:0}},
+  phrases:[['Could you send me the details?','Дэлгэрэнгүйг илгээж болох уу?'],['Let me check and get back to you.','Шалгаад хариу хэлье.']],
+  sentence:{words:['customer','profit'], model:'Happy customers bring more profit.'}}
+],
+cs:[
+ {lv:'A1', title:'Pozdravy a seznámení',
+  words:[['ahoj','сайн уу','Ahoj, já jsem Anna.'],['přítel','найз','Můj přítel bydlí v Praze.'],['jméno','нэр','Jaké je tvé jméno?'],['ráno','өглөө','Ráno piju čaj.']],
+  grammar:{t:'Дүрмийн хичээл: sloveso "být" (байх үйл үг)', body:'Чехээр: já jsem, ty jsi, on/ona je, my jsme, vy jste, oni jsou.', ex:['Já jsem student.','Ona je moje přítelkyně.','My jsme z Mongolska.'],
+   q:{q:'"Ona ___ moje přítelkyně."', opts:['jsem','je','jsou'], a:1}},
+  phrases:[['Dobré ráno!','Өглөөний мэнд!'],['Těší mě.','Танилцсандаа баяртай байна.']],
+  sentence:{words:['jméno','přítel'], model:'Moje jméno je Bold a můj přítel je Sara.'}},
+ {lv:'A1', title:'Každodenní věci',
+  words:[['voda','ус','Dej mi prosím vodu.'],['chléb','талх','Kupujeme chléb každý den.'],['dům','байшин / гэр','Jejich dům je velký.'],['den','өдөр','Dnes je slunečný den.']],
+  grammar:{t:'Дүрмийн хичээл: rod — ten / ta / to', body:'Чех нэр үг родтой: эр род "ten" (ten dům), эм род "ta" (ta voda), саармаг род "to" (to jméno).', ex:['ten dům','ta voda','to ráno'],
+   q:{q:'"___ voda je studená."', opts:['ten','ta','to'], a:1}},
+  phrases:[['Děkuji mnohokrát.','Маш их баярлалаа.'],['Uvidíme se zítra.','Маргааш уулзъя.']],
+  sentence:{words:['chléb','voda'], model:'Kupuji chléb a piju vodu každý den.'}},
+ {lv:'A2', title:'Cestování',
+  words:[['cesta','аялал / зам','Cesta byla dlouhá.'],['jízdenka','тасалбар','Koupil jsem jízdenku na vlak.'],['nádraží','төмөр замын өртөө','Nádraží je blízko mého domu.'],['mapa','газрын зураг','Podívej se na mapu.']],
+  grammar:{t:'Дүрмийн хичээл: minulý čas (өнгөрсөн цаг)', body:'Өнгөрсөн цагийг "-l" дагавраар хийнэ (dělal, šel) ба "být"-ийн туслах үйл үг нэмнэ: já jsem cestoval.', ex:['Cestovali jsme vlakem.','Koupila jsem jízdenku.'],
+   q:{q:'"Včera jsem ___ jízdenku."', opts:['koupil','koupím','kupuji zítra'], a:0}},
+  phrases:[['Kde je nádraží?','Өртөө хаана байна вэ?'],['Jednu jízdenku, prosím.','Нэг тасалбар өгнө үү.']],
+  sentence:{words:['jízdenka','nádraží'], model:'Koupil jsem jízdenku na nádraží.'}},
+ {lv:'A2', title:'Práce a škola',
+  words:[['práce','ажил','Má novou práci.'],['schůzka','уулзалт','Schůzka začíná v devět.'],['kancelář','оффис','Moje kancelář je v centru.'],['učit se','сурах','Učím se česky každý den.']],
+  grammar:{t:'Дүрмийн хичээл: budoucí čas (ирээдүй цаг)', body:'Ирээдүй цагийг "budu / budeš / bude..." + үйл үгийн тодорхойгүй хэлбэрээр хийнэ: Budu se učit česky.', ex:['Budu pracovat zítra.','Budeme cestovat.'],
+   q:{q:'"Zítra ___ pracovat."', opts:['budu','jsem včera','byl'], a:0}},
+  phrases:[['Co děláš?','Та ямар ажил хийдэг вэ?'],['Jsem student.','Би оюутан.']],
+  sentence:{words:['učit se','práce'], model:'Učím se česky, protože chci dobrou práci.'}},
+ {lv:'B1', title:'Vyjádření názoru',
+  words:[['názor','санаа бодол','Podle mého názoru je to pravda.'],['nicméně','гэхдээ / харин','Pršelo; nicméně jsme šli ven.'],['rozhodnout','шийдвэр гаргах','Rozhodli jsme se zůstat.'],['zkušenost','туршлага','Má hodně zkušeností.']],
+  grammar:{t:'Дүрмийн хичээл: komparativ (харьцуулах зэрэг)', body:'Тэмдэг нэрийн харьцуулах зэрэг: velký→větší, malý→menší, dobrý→lepší. Араас нь "než" орно.', ex:['Praha je větší než Brno.','Tato kniha je lepší.'],
+   q:{q:'"Brno je menší ___ Praha."', opts:['než','jak včera','velmi'], a:0}},
+  phrases:[['Podle mého názoru...','Миний бодлоор...'],['Souhlasím s tebou.','Би тантай санал нэг байна.']],
+  sentence:{words:['názor','nicméně'], model:'Podle mého názoru je plán dobrý; nicméně je drahý.'}},
+ {lv:'B1', title:'Zdraví',
+  words:[['zdraví','эрүүл мэнд','Zdraví je velmi důležité.'],['cvičení','дасгал','Cvičení je dobré pro zdraví.'],['rada','зөвлөгөө','Doktor mi dal radu.'],['dost','хангалттай','Spal jsi dost?']],
+  grammar:{t:'Дүрмийн хичээл: měl by / musí', body:'"Měl by" нь зөвлөгөө (ингэвэл дээр), "musí" нь заавал хийх шаардлагыг илэрхийлнэ.', ex:['Měl bys odpočívat.','Musíš zastavit na červenou.'],
+   q:{q:'"Je ti špatně. ___ jít k doktorovi."', opts:['Měl bys','Včera','Velmi'], a:0}},
+  phrases:[['Jak se cítíš?','Биеийн байдал ямар байна вэ?'],['Dávej na sebe pozor.','Биеэ бодоорой.']],
+  sentence:{words:['cvičení','zdraví'], model:'Cvičení je dobré pro zdraví.'}},
+ {lv:'B2', title:'Společnost a politika',
+  words:[['společnost','нийгэм','Společnost se rychle mění.'],['vláda','засгийн газар','Vláda oznámila nová pravidla.'],['zvýšit','өсгөх / нэмэгдэх','Ceny se zvyšují každý rok.'],['ačkoli','хэдий ч / боловч','Ačkoli bylo pozdě, pokračovali jsme.']],
+  grammar:{t:'Дүрмийн хичээл: podmiňovací způsob (kdyby)', body:'Боломжгүй эсвэл төлөвлөсөн нөхцөлд "kdyby + -l хэлбэр" хэрэглэгдэнэ: Kdybych měl čas, cestoval bych.', ex:['Kdyby pršelo, zůstali bychom doma.'],
+   q:{q:'"___ měl peníze, cestoval bych."', opts:['Kdybych','Včera','Protože ano'], a:0}},
+  phrases:[['V důsledku toho...','Үр дүнд нь...'],['Na druhé straně...','Нөгөө талаас...']],
+  sentence:{words:['ačkoli','zvýšit'], model:'Ačkoli se ceny zvyšují, lidé stále cestují.'}},
+ {lv:'B2', title:'Byznys',
+  words:[['zákazník','үйлчлүүлэгч','Každý zákazník je důležitý.'],['zisk','ашиг','Firma měla zisk.'],['rozvíjet','хөгжүүлэх','Rozvíjejí nový software.'],['vyžadovat','шаардах','Tato práce vyžaduje zkušenosti.']],
+  grammar:{t:'Дүрмийн хичээл: trpný rod (идэвхтэй бус)', body:'Үйлдэл нь чухал үед "být + -n/-t хэлбэр" хэрэглэгдэнэ: Auto bylo vyrobeno v roce 2020.', ex:['Tady se mluví česky.','Most byl postaven v roce 1900.'],
+   q:{q:'"Tento dům byl ___ v roce 1998."', opts:['postaven','staví teď','stavět včera'], a:0}},
+  phrases:[['Mohl byste mi poslat podrobnosti?','Дэлгэрэнгүйг илгээж болох уу?'],['Zkontroluji to a ozvu se.','Шалгаад хариу хэлье.']],
+  sentence:{words:['zákazník','zisk'], model:'Spokojení zákazníci přinášejí větší zisk.'}}
+]};
+
+var PLACEMENT = {
+en:[
+ {q:'"I ___ a student."', opts:['am','is','are'], a:0},
+ {q:'Plural of "child"?', opts:['childs','children','childes'], a:1},
+ {q:'"She ___ to school every day."', opts:['go','goes','going yesterday'], a:1},
+ {q:'Opposite of "expensive"?', opts:['cheap','rich','heavy'], a:0},
+ {q:'"Yesterday we ___ football."', opts:['play','played','plays'], a:1},
+ {q:'"I have lived here ___ 2020."', opts:['for','since','from two'], a:1},
+ {q:'"This book is ___ than that one."', opts:['more interesting','interestinger','most interesting yesterday'], a:0},
+ {q:'"If it ___ tomorrow, we will stay home."', opts:['rains','rained yesterday only','will raining'], a:0},
+ {q:'"The report ___ by the manager yesterday."', opts:['wrote','was written','writing'], a:1},
+ {q:'Choose the correct sentence:', opts:['I have been working here since 2019.','I has been work here since 2019.','I am work here yesterday.'], a:0},
+ {q:'"Despite the rain, ..." means:', opts:['because of the rain','although it rained','it never rains'], a:1},
+ {q:'"He denied ___ the money."', opts:['to take','taking','take yesterday'], a:1}
+],
+cs:[
+ {q:'"Já ___ student."', opts:['jsem','je','jsou'], a:0},
+ {q:'"Ona ___ do školy každý den."', opts:['jde','jít včera','jdou já'], a:0},
+ {q:'Množné číslo od "dítě"?', opts:['dítěs','děti','dítěové'], a:1},
+ {q:'Opak slova "drahý"?', opts:['levný','těžký','bohatý na hlavu'], a:0},
+ {q:'"Včera jsme ___ fotbal."', opts:['hrajeme zítra','hráli','hrát nikdy'], a:1},
+ {q:'"Bydlím tady ___ roku 2020."', opts:['od','pro včera','na nikdy'], a:0},
+ {q:'"Tato kniha je ___ než tamta."', opts:['zajímavější','nejzajímavější včera','zajímavá velmi ne'], a:0},
+ {q:'"Kdybych ___ čas, cestoval bych."', opts:['měl','mám zítra jen','budu mít včera'], a:0},
+ {q:'"Most ___ v roce 1900."', opts:['postavil se sám bez lidí','byl postaven','staví včera já'], a:1},
+ {q:'Správná věta:', opts:['Učím se česky od roku 2021.','Učím se česky včera od zítra.','Já učit se česky rok.'], a:0},
+ {q:'"Navzdory dešti..." znamená:', opts:['kvůli dešti vždy','i když pršelo','nikdy neprší'], a:1},
+ {q:'"Zákazníci vyžadují..." — "vyžadují" znamená:', opts:['шаарддаг','мартдаг','унтдаг'], a:0}
+]};
+
+var DAILY_PHRASES = {
+en:[['Good morning!','Өглөөний мэнд!'],['Thank you very much.','Маш их баярлалаа.'],['How much does it cost?','Энэ хэд вэ?'],['See you tomorrow.','Маргааш уулзъя.'],['Could you help me, please?','Надад туслаач?'],['Have a nice day!','Сайхан өдөр болтугай!'],['I would like a coffee, please.','Кофе авъя.']],
+cs:[['Dobré ráno!','Өглөөний мэнд!'],['Děkuji mnohokrát.','Маш их баярлалаа.'],['Kolik to stojí?','Энэ хэд вэ?'],['Uvidíme se zítra.','Маргааш уулзъя.'],['Mohl byste mi pomoci?','Надад туслаач?'],['Hezký den!','Сайхан өдөр болтугай!'],['Dal bych si kávu, prosím.','Кофе авъя.']]
+};
+var DAILY_SENTENCES = {
+en:[{words:['ticket','map'], model:'I bought a ticket and looked at the map.'},{words:['friend','morning'], model:'I meet my friend every morning.'},{words:['learn','advice'], model:'I learn from good advice.'},{words:['house','water'], model:'There is water in the house.'},{words:['job','experience'], model:'This job needs experience.'},{words:['health','exercise'], model:'Exercise is good for health.'},{words:['customer','opinion'], model:'The customer shared his opinion.'}],
+cs:[{words:['jízdenka','mapa'], model:'Koupil jsem jízdenku a podíval se na mapu.'},{words:['přítel','ráno'], model:'Každé ráno se setkávám s přítelem.'},{words:['učit se','rada'], model:'Učím se z dobré rady.'},{words:['dům','voda'], model:'V domě je voda.'},{words:['práce','zkušenost'], model:'Tato práce vyžaduje zkušenost.'},{words:['zdraví','cvičení'], model:'Cvičení je dobré pro zdraví.'},{words:['zákazník','názor'], model:'Zákazník řekl svůj názor.'}]
+};
+/* ---- Өнөөдрийн шинэ даалгавар: хичээлд байхгүй шинэ үгс, түвшинд тааруулсан ---- */
+var NEW_WORDS = {
+en:{
+ A1:[['apple','алим','I eat an apple after lunch.'],['book','ном','This book is interesting.'],['happy','жаргалтай','The children are happy.'],['family','гэр бүл','My family lives in Prague.'],['school','сургууль','The school is near the park.'],['music','хөгжим','We listen to music at home.'],['sun','нар','The sun is warm today.'],['city','хот','Prague is a beautiful city.'],['tree','мод','There is a tall tree in the garden.'],['dog','нохой','Their dog is friendly.'],['garden','цэцэрлэг','We sit in the garden.'],['window','цонх','Open the window, please.'],['cat','муур','The cat sleeps on the chair.'],['rain','бороо','Rain falls in autumn.'],['snow','цас','Snow covers the street.'],['milk','сүү','I drink milk in the morning.']],
+ A2:[['hotel','зочид буудал','We stayed at a small hotel.'],['beach','далайн эрэг','The beach was crowded in summer.'],['weather','цаг агаар','The weather is cold today.'],['holiday','амралт','We are on holiday in Brno.'],['airport','нисэх буудал','The airport is far from the city.'],['passport','паспорт','Do not forget your passport.'],['restaurant','зоогийн газар','The restaurant is full tonight.'],['museum','музей','We visited the museum yesterday.'],['market','зах / дэлгүүр','The market opens at eight.'],['bridge','гүүр','We crossed the old bridge.'],['village','тосгон','His village is small and quiet.'],['season','улирал','Spring is my favourite season.'],['suitcase','чемодан','Pack your suitcase tonight.'],['return','буцах','The return was short and easy.'],['guide','хөтөч','The guide spoke slowly.'],['picnic','зугаалга','We had a picnic in the park.']],
+ B1:[['environment','байгаль орчин','We must protect the environment.'],['culture','соёл','Czech culture is rich and old.'],['future','ирээдүй','Think about your future.'],['reason','шалтгаан','What is the reason for this?'],['compare','харьцуулах','Compare the two prices carefully.'],['improve','сайжруулах','I want to improve my English.'],['available','боломжтой байгаа','Is this seat available?'],['recent','сүүлийн / саяхны','In recent years prices rose.'],['local','орон нутгийн','Local food tastes better.'],['habit','зуршил','Reading is a good habit.'],['route','чиглэл, зам','Our route changed because of rain.'],['support','дэмжлэг','Thank you for your support.'],['choice','сонголт','It was a difficult choice.'],['progress','дэвшил','Your progress is clear this week.'],['skill','ур чадвар','Practice builds skill.'],['goal','зорилго','My goal is to speak fluently.']],
+ B2:[['withstand','тэсвэрлэх','This bridge can withstand strong winds.'],['compelling','ятгамаар, сонирхол татахуйц','She gave a compelling reason.'],['conventional','уламжлалт, ердийн','Conventional methods still work well.'],['undertake','үүрэг хүлээх, эхлэх','They will undertake a new project.'],['inevitable','зайлшгүй','Change is inevitable in life.'],['comprehensive','иж бүрэн','We need a comprehensive plan.'],['substantial','ихээхэн, үлэмж','He made a substantial effort.'],['consequence','үр дагавар','Think about the consequence first.'],['perspective','өнцөг, үзэл бодол','From my perspective it is fair.'],['negotiate','хэлэлцээр хийх','We need to negotiate the price.'],['sustainable','тогтвортой','Sustainable travel is important.'],['accurate','үнэн зөв','Give an accurate answer, please.'],['reluctant','дургүйцсэн, тээнэгэлзсэн','She was reluctant to leave.'],['thorough','нягт нямбай','Do a thorough check before sending.'],['acknowledge','хүлээн зөвшөөрөх','He acknowledged his mistake.'],['fluctuate','хэлбэлзэх','Prices fluctuate every week.']]
+},
+cs:{
+ A1:[['jablko','алим','Jím jablko po obědě.'],['kniha','ном','Tato kniha je zajímavá.'],['šťastný','жаргалтай','Děti jsou šťastné.'],['rodina','гэр бүл','Moje rodina bydlí v Praze.'],['škola','сургууль','Škola je blízko parku.'],['hudba','хөгжим','Posloucháme hudbu doma.'],['slunce','нар','Slunce dnes hřeje.'],['město','хот','Praha je krásné město.'],['strom','мод','V zahradě je vysoký strom.'],['pes','нохой','Jejich pes je přátelský.'],['zahrada','цэцэрлэг','Sedíme v zahradě.'],['okno','цонх','Otevři prosím okno.'],['kočka','муур','Kočka spí na židli.'],['déšť','бороо','Na podzim často prší déšť.'],['sníh','цас','Sníh pokrývá ulici.'],['mléko','сүү','Ráno piju mléko.']],
+ A2:[['hotel','зочид буудал','Bydleli jsme v malém hotelu.'],['pláž','далайн эрэг','Pláž byla v létě plná.'],['počasí','цаг агаар','Počasí je dnes studené.'],['dovolená','амралт','Jsme na dovolené v Brně.'],['letiště','нисэх буудал','Letiště je daleko od města.'],['pas','паспорт','Nezapomeň svůj pas.'],['restaurace','зоогийн газар','Restaurace je dnes plná.'],['muzeum','музей','Včera jsme navštívili muzeum.'],['trh','зах','Trh se otevírá v osm.'],['most','гүүр','Přešli jsme starý most.'],['vesnice','тосгон','Jeho vesnice je malá a tichá.'],['sezóna','улирал','Jaro je moje oblíbená sezóna.'],['kufr','чемодан','Sbal si kufr večer.'],['průvodce','хөтөч','Průvodce mluvil pomalu.'],['piknik','зугаалга','Měli jsme piknik v parku.'],['vlakem','галт тэргээр','Cestujeme vlakem do Brna.']],
+ B1:[['prostředí','байгаль орчин','Musíme chránit životní prostředí.'],['kultura','соёл','Česká kultura je bohatá.'],['budoucnost','ирээдүй','Přemýšlej o své budoucnosti.'],['důvod','шалтгаан','Jaký je důvod toho?'],['porovnat','харьцуулах','Porovnej obě ceny.'],['zlepšit','сайжруулах','Chci zlepšit svou češtinu.'],['volný','боломжтой байгаа','Je toto místo volné?'],['nedávný','сүүлийн','V nedávných letech ceny rostly.'],['místní','орон нутгийн','Místní jídlo chutná lépe.'],['zvyk','зуршил','Čtení je dobrý zvyk.'],['podpora','дэмжлэг','Děkuji za tvou podporu.'],['volba','сонголт','Byla to těžká volba.'],['dovednost','ур чадвар','Praxe buduje dovednost.'],['cíl','зорилго','Můj cíl je mluvit plynně.'],['úroveň','түвшин','Tvoje úroveň roste.'],['pokrok','дэвшил','Vidím tvůj pokrok.']],
+ B2:[['odolat','тэсвэрлэх','Tento most odolá silnému větru.'],['přesvědčivý','ятгамаар','Uvedla přesvědčivý důvod.'],['běžný','ердийн, уламжлалт','Běžné metody stále fungují.'],['podniknout','эхлэх, хүлээх','Podniknou nový projekt.'],['nevyhnutelný','зайлшгүй','Změna je nevyhnutelná.'],['komplexní','иж бүрэн','Potřebujeme komplexní plán.'],['značný','ихээхэн','Vynaložil značné úsilí.'],['důsledek','үр дагавар','Přemýšlej nejdřív o důsledku.'],['pohled','өнцөг, үзэл бодол','Z mého pohledu je to spravedlivé.'],['vyjednávat','хэлэлцээр хийх','Musíme vyjednávat o ceně.'],['udržitelný','тогтвортой','Udržitelný cestovní ruch je důležitý.'],['přesný','үнэн зөв','Dej přesnou odpověď.'],['váhavý','тээнэгэлзсэн','Byla váhavá odejít.'],['důkladný','нягт нямбай','Udělej důkladnou kontrolu.'],['uznat','хүлээн зөвшөөрөх','Uznal svou chybu.'],['kolísat','хэлбэлзэх','Ceny kolísají každý týden.']]
+}};
+</script>
+<script>
+/* ================= STATE (saved on this device / browser) ================= */
+var STORAGE_KEY = 'nestly_share_v1';
+var _saved = {};
+try { _saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch(e){ _saved = {}; }
+var expenses = Array.isArray(_saved.expenses) ? _saved.expenses : [];
+var incomes = Array.isArray(_saved.incomes) ? _saved.incomes : [];
+var budget = (typeof _saved.budget === 'number') ? _saved.budget : 0;
+var editingId = null;
+var editingIncId = null;
+var nextId = (typeof _saved.nextId === 'number' && _saved.nextId > 0) ? _saved.nextId : (expenses.length ? Math.max.apply(null, expenses.map(function(e){ return e.id||0; })) + 1 : 1);
+var nextIncId = (typeof _saved.nextIncId === 'number' && _saved.nextIncId > 0) ? _saved.nextIncId : (incomes.length ? Math.max.apply(null, incomes.map(function(e){ return e.id||0; })) + 1 : 1);
+var uiLang = _saved.uiLang || 'mn';
+var nowD = new Date();
+var monthCursor = new Date(nowD.getFullYear(), nowD.getMonth(), 1);
+var learnLang = _saved.learnLang || 'en';
+var curLevel = (_saved.curLevel && _saved.curLevel.en && _saved.curLevel.cs) ? _saved.curLevel : {en:'A1', cs:'A1'};
+var completed = _saved.completed || {};   /* "en-3" -> true */
+var testHistory = Array.isArray(_saved.testHistory) ? _saved.testHistory : [];      /* {label, score, total, date} */
+var dailyStore = _saved.dailyStore || {};   /* "2026-12-13_en" -> {memo, sentence} */
+var newAssignStore = _saved.newAssignStore || {}; /* "2026-12-13_en" -> {cards, test, sentence, score} */
+var recurring = Array.isArray(_saved.recurring) ? _saved.recurring : []; /* {id, amount, cat, note, day, paused, startMonth, applied:{'YYYY-MM':expenseId}} */
+var nextRecurringId = (typeof _saved.nextRecurringId === 'number' && _saved.nextRecurringId > 0) ? _saved.nextRecurringId : (recurring.length ? Math.max.apply(null, recurring.map(function(r){ return r.id||0; })) + 1 : 1);
+var backupMeta = (_saved.backupMeta && typeof _saved.backupMeta === 'object' && !Array.isArray(_saved.backupMeta)) ? _saved.backupMeta : {};
+if(typeof backupMeta.lastBackupAt !== 'string') backupMeta.lastBackupAt = null;
+if(typeof backupMeta.entriesAtBackup !== 'number') backupMeta.entriesAtBackup = 0;
+if(typeof backupMeta.dismissedUntil !== 'number') backupMeta.dismissedUntil = null;
+var editingRecurringId = null;
+var expenseRecurring = false;
+var quizState = null;
+function _dailyKey(lang){ return todayStr() + '_' + lang; }
+function dailyDoneFor(lang){ var k = _dailyKey(lang); if(!dailyStore[k]) dailyStore[k] = {memo:false, sentence:false}; return dailyStore[k]; }
+var dailyDone = dailyDoneFor(learnLang);
+function newAssignFor(lang){ var k = _dailyKey(lang); if(!newAssignStore[k]) newAssignStore[k] = {cards:false, test:false, sentence:false, score:null}; return newAssignStore[k]; }
+function saveState(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      expenses: expenses, incomes: incomes, budget: budget, nextId: nextId, nextIncId: nextIncId, uiLang: uiLang, learnLang: learnLang,
+      curLevel: curLevel, completed: completed, testHistory: testHistory,
+      dailyStore: dailyStore, newAssignStore: newAssignStore,
+      recurring: recurring, nextRecurringId: nextRecurringId, backupMeta: backupMeta
+    }));
+  } catch(e){}
+}
+
+/* ================= BACKUP / RESTORE ================= */
+var pendingRestore = null;
+function backupStateData(){
+  return {
+    expenses: expenses, incomes: incomes, budget: budget, nextId: nextId, nextIncId: nextIncId,
+    uiLang: uiLang, learnLang: learnLang, curLevel: curLevel, completed: completed,
+    testHistory: testHistory, dailyStore: dailyStore, newAssignStore: newAssignStore,
+    recurring: recurring, nextRecurringId: nextRecurringId, backupMeta: backupMeta
+  };
+}
+function showBackupMsg(msg, ok){
+  var el = $('backupMsg'); if(!el) return;
+  if(ok) el.innerHTML = '<span class="pill green">'+esc(msg)+'</span>';
+  else el.innerHTML = '<span class="pill" style="background:var(--red-soft); color:var(--red)">'+esc(msg)+'</span>';
+}
+function downloadBackup(){
+  backupMeta.lastBackupAt = new Date().toISOString();
+  backupMeta.entriesAtBackup = expenses.length + incomes.length;
+  backupMeta.dismissedUntil = null;
+  saveState();
+  var payload = {app:'nestly', version:1, exportedAt:backupMeta.lastBackupAt, data:backupStateData()};
+  var blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'nestly-noots-' + todayStr() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ try { URL.revokeObjectURL(url); } catch(e){} }, 600);
+  showBackupMsg('Нөөц файл татагдлаа. Файлаа найдвартай газар хадгалаарай.', true);
+  renderBackupReminder();
+}
+function pickBackupFile(){
+  var inp = $('backupFile'); if(!inp) return;
+  inp.value = '';
+  inp.click();
+}
+function hideRestoreConfirm(){ var box = $('restoreConfirm'); if(box) box.classList.add('hidden'); }
+function onBackupFileChosen(ev){
+  var file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var parsed = null;
+    try { parsed = JSON.parse(String(reader.result || '')); } catch(e){ parsed = null; }
+    if(!parsed){
+      pendingRestore = null; hideRestoreConfirm();
+      showBackupMsg('Файл уншигдсангүй — зөв JSON файл сонгоорой.', false);
+      return;
+    }
+    if(parsed.app !== 'nestly' || !parsed.data || !Array.isArray(parsed.data.expenses) || !Array.isArray(parsed.data.incomes)){
+      pendingRestore = null; hideRestoreConfirm();
+      showBackupMsg('Энэ файл nestly-ийн нөөц биш байна. Өөр файл сонгоорой.', false);
+      return;
+    }
+    pendingRestore = parsed.data;
+    var box = $('restoreConfirm'); if(box) box.classList.remove('hidden');
+    showBackupMsg('Нөөц файл зөв байна. Сэргээх бол доорхыг баталгаажуулаарай.', true);
+    if(box) box.scrollIntoView({behavior:'smooth', block:'nearest'});
+  };
+  reader.onerror = function(){ pendingRestore = null; hideRestoreConfirm(); showBackupMsg('Файлыг уншиж чадсангүй. Дахин оролдоорой.', false); };
+  reader.readAsText(file);
+}
+function cancelRestore(){
+  pendingRestore = null;
+  hideRestoreConfirm();
+  showBackupMsg('Сэргээлт цуцлагдлаа — одоогийн өгөгдөл хэвээрээ.', true);
+}
+function confirmRestore(){
+  if(!pendingRestore) return;
+  var d = pendingRestore;
+  pendingRestore = null;
+  hideRestoreConfirm();
+  expenses = Array.isArray(d.expenses) ? d.expenses : [];
+  incomes = Array.isArray(d.incomes) ? d.incomes : [];
+  budget = (typeof d.budget === 'number') ? d.budget : 0;
+  nextId = (typeof d.nextId === 'number' && d.nextId > 0) ? d.nextId : (expenses.length ? Math.max.apply(null, expenses.map(function(e){ return e.id || 0; })) + 1 : 1);
+  nextIncId = (typeof d.nextIncId === 'number' && d.nextIncId > 0) ? d.nextIncId : (incomes.length ? Math.max.apply(null, incomes.map(function(e){ return e.id || 0; })) + 1 : 1);
+  uiLang = (d.uiLang && UI[d.uiLang]) ? d.uiLang : 'mn';
+  learnLang = (d.learnLang === 'cs' || d.learnLang === 'en') ? d.learnLang : 'en';
+  curLevel = (d.curLevel && d.curLevel.en && d.curLevel.cs) ? d.curLevel : {en:'A1', cs:'A1'};
+  completed = (d.completed && typeof d.completed === 'object' && !Array.isArray(d.completed)) ? d.completed : {};
+  testHistory = Array.isArray(d.testHistory) ? d.testHistory : [];
+  dailyStore = (d.dailyStore && typeof d.dailyStore === 'object' && !Array.isArray(d.dailyStore)) ? d.dailyStore : {};
+  newAssignStore = (d.newAssignStore && typeof d.newAssignStore === 'object' && !Array.isArray(d.newAssignStore)) ? d.newAssignStore : {};
+  recurring = Array.isArray(d.recurring) ? d.recurring : [];
+  nextRecurringId = (typeof d.nextRecurringId === 'number' && d.nextRecurringId > 0) ? d.nextRecurringId : (recurring.length ? Math.max.apply(null, recurring.map(function(r){ return r.id || 0; })) + 1 : 1);
+  backupMeta = (d.backupMeta && typeof d.backupMeta === 'object' && !Array.isArray(d.backupMeta)) ? d.backupMeta : {};
+  if(typeof backupMeta.lastBackupAt !== 'string') backupMeta.lastBackupAt = null;
+  if(typeof backupMeta.entriesAtBackup !== 'number') backupMeta.entriesAtBackup = 0;
+  if(typeof backupMeta.dismissedUntil !== 'number') backupMeta.dismissedUntil = null;
+  editingId = null; editingIncId = null; editingRecurringId = null;
+  setExpenseRecurring(false);
+  var rf = $('recForm'); if(rf) rf.reset();
+  var rc = $('btnCancelRecurringEdit'); if(rc) rc.classList.add('hidden');
+  var rb = $('btnSaveRecurring'); if(rb) rb.textContent = 'Давтагддаг зардал нэмэх';
+  applyRecurring();
+  dailyDone = dailyDoneFor(learnLang);
+  var nd = new Date();
+  monthCursor = new Date(nd.getFullYear(), nd.getMonth(), 1);
+  saveState();
+  var ubtns = $('uiLangSwitch').querySelectorAll('button');
+  for(var i=0;i<ubtns.length;i++) ubtns[i].classList.toggle('active', ubtns[i].getAttribute('data-ui')===uiLang);
+  var fb = $('fBudget'); if(fb) fb.value = budget > 0 ? budget : '';
+  $('fDate').value = todayStr();
+  var idEl = $('iDate'); if(idEl) idEl.value = todayStr();
+  var ce = $('btnCancelEdit'); if(ce) ce.classList.add('hidden');
+  var ci = $('btnCancelIncEdit'); if(ci) ci.classList.add('hidden');
+  renderExpenses();
+  setLearnLang(learnLang);
+  renderProgress();
+  showBackupMsg('Сэргээлт амжилттай боллоо — таны өгөгдөл шинэчлэгдлээ.', true);
+}
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmt(n){ return Math.round(n).toLocaleString('cs-CZ') + ' Kč'; }
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dayOfYear(){ var d=new Date(); return Math.floor((d - new Date(d.getFullYear(),0,0)) / 86400000); }
+
+/* ================= MAIN TABS ================= */
+function showMain(which){
+  $('viewExp').classList.toggle('hidden', which!=='exp');
+  $('viewLang').classList.toggle('hidden', which!=='lang');
+  $('tabExp').classList.toggle('active', which==='exp');
+  $('tabLang').classList.toggle('active', which==='lang');
+}
+
+/* ================= EXPENSES ================= */
+function catById(id){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i]; return CATS[5]; }
+function incSourceById(id){ for(var i=0;i<INC_SOURCES.length;i++) if(INC_SOURCES[i].id===id) return INC_SOURCES[i]; return INC_SOURCES[INC_SOURCES.length-1]; }
+function monthIncomes(){
+  var y = monthCursor.getFullYear(), m = monthCursor.getMonth();
+  return incomes.filter(function(e){ var d=new Date(e.date+'T00:00:00'); return d.getFullYear()===y && d.getMonth()===m; });
+}
+function setUiLang(l){
+  uiLang = l;
+  var btns = $('uiLangSwitch').querySelectorAll('button');
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-ui')===l);
+  saveState();
+  renderExpenses();
+}
+function moveMonth(dir){ monthCursor = new Date(monthCursor.getFullYear(), monthCursor.getMonth()+dir, 1); renderExpenses(); }
+function monthExpenses(){
+  var y = monthCursor.getFullYear(), m = monthCursor.getMonth();
+  return expenses.filter(function(e){ var d=new Date(e.date+'T00:00:00'); return d.getFullYear()===y && d.getMonth()===m; });
+}
+function renderExpenses(){
+  applyRecurring();
+  saveState();
+  var t = UI[uiLang];
+  var fb = $('fBudget'); if(fb && document.activeElement !== fb && budget > 0) fb.value = budget;
+  $('monthLabel').textContent = t.months[monthCursor.getMonth()] + ' ' + monthCursor.getFullYear();
+  $('lblTotal').textContent = t.total;
+  if($('lblIncomeTotal')) $('lblIncomeTotal').textContent = t.incomeTotal;
+  if($('lblBalance')) $('lblBalance').textContent = t.balance;
+  $('lblBreakdown').textContent = t.breakdown;
+  $('lblAdd').textContent = editingId ? t.edit : t.add;
+  $('lblAmount').textContent = t.amount; $('lblCat').textContent = t.cat; $('lblDate').textContent = t.date; $('lblNote').textContent = t.note;
+  $('btnSave').textContent = editingId ? t.update : t.save;
+  $('btnCancelEdit').textContent = t.cancel;
+  $('lblBudget').textContent = t.budget; $('btnBudget').textContent = t.setBudget; $('lblList').textContent = t.list;
+  if($('lblAddIncome')) $('lblAddIncome').textContent = editingIncId ? t.editIncome : t.addIncome;
+  if($('lblIncAmount')) $('lblIncAmount').textContent = t.amount;
+  if($('lblIncSource')) $('lblIncSource').textContent = t.source;
+  if($('lblIncDate')) $('lblIncDate').textContent = t.date;
+  if($('lblIncNote')) $('lblIncNote').textContent = t.note;
+  if($('btnSaveInc')) $('btnSaveInc').textContent = editingIncId ? t.update : t.save;
+  if($('btnCancelIncEdit')) $('btnCancelIncEdit').textContent = t.cancel;
+  if($('lblIncList')) $('lblIncList').textContent = t.incList;
+  var sel = $('fCat'); var cur = sel.value;
+  sel.innerHTML = CATS.map(function(c){ return '<option value="'+c.id+'">'+esc(c[uiLang])+'</option>'; }).join('');
+  if(cur) sel.value = cur;
+  var isel = $('iSource');
+  if(isel){ var icur = isel.value; isel.innerHTML = INC_SOURCES.map(function(c){ return '<option value="'+c.id+'">'+esc(c[uiLang])+'</option>'; }).join(''); if(icur) isel.value = icur; }
+
+  var list = monthExpenses();
+  var total = list.reduce(function(s,e){ return s+e.amount; }, 0);
+  $('monthTotal').textContent = fmt(total);
+  var incListData = monthIncomes();
+  var incTotal = incListData.reduce(function(s,e){ return s+e.amount; }, 0);
+  if($('monthIncome')) $('monthIncome').textContent = fmt(incTotal);
+  var balance = incTotal - total;
+  if($('monthBalance')){ $('monthBalance').textContent = fmt(balance); $('monthBalance').style.color = balance >= 0 ? 'var(--green)' : 'var(--red)'; }
+  var td = todayStr();
+  var todaySum = expenses.filter(function(e){ return e.date===td; }).reduce(function(s,e){ return s+e.amount; }, 0);
+  $('todayLine').textContent = t.today + ': ' + fmt(todaySum);
+  var todayInc = incomes.filter(function(e){ return e.date===td; }).reduce(function(s,e){ return s+e.amount; }, 0);
+  if($('todayIncomeLine')) $('todayIncomeLine').textContent = t.today + ': ' + fmt(todayInc);
+
+  /* budget */
+  var bb = $('budgetBlock');
+  if(budget > 0){
+    var pct = Math.min(100, Math.round(total/budget*100));
+    var over = total > budget;
+    bb.innerHTML = '<div class="row" style="justify-content:space-between"><span class="muted">'+esc(t.budget)+'</span><b>'+fmt(budget)+'</b></div>'
+      + '<div class="progress-track"><div class="progress-fill'+(over?' over':'')+'" style="width:'+pct+'%"></div></div>'
+      + '<div class="muted" style="margin-top:6px">'+pct+'% ' + esc(t.spent) + (over ? ' · ' + esc(t.over) + ' ' + fmt(total-budget) : ' · ' + fmt(budget-total) + ' ' + esc(t.left)) + '</div>';
+  } else bb.innerHTML = '';
+
+  /* breakdown */
+  var bd = $('breakdown');
+  if(!list.length){ bd.innerHTML = '<div class="empty">'+esc(t.empty)+'</div>'; }
+  else{
+    var byCat = {};
+    list.forEach(function(e){ byCat[e.cat] = (byCat[e.cat]||0) + e.amount; });
+    var rows = Object.keys(byCat).sort(function(a,b){ return byCat[b]-byCat[a]; }).map(function(cid){
+      var c = catById(cid); var pct = total ? Math.round(byCat[cid]/total*100) : 0;
+      return '<div class="bar-row"><span>'+esc(c[uiLang])+'</span><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+c.color+'"></div></div><span class="bar-amt">'+fmt(byCat[cid])+'</span></div>';
+    }).join('');
+    bd.innerHTML = rows;
+  }
+
+  /* list grouped by day */
+  var el = $('expList');
+  if(!list.length){ el.innerHTML = '<div class="empty">'+esc(t.empty)+'</div>'; }
+  else{
+    var sorted = list.slice().sort(function(a,b){ return b.date.localeCompare(a.date) || b.id-a.id; });
+    var html = '', lastDay = '';
+    sorted.forEach(function(e){
+      if(e.date !== lastDay){
+        lastDay = e.date;
+        var daySum = list.filter(function(x){ return x.date===e.date; }).reduce(function(s,x){ return s+x.amount; }, 0);
+        var d = new Date(e.date+'T00:00:00');
+        html += '<div class="day-group"><div class="day-head"><span>'+d.getDate()+'. '+t.months[d.getMonth()]+'</span><span>'+fmt(daySum)+'</span></div>';
+      }
+      var c = catById(e.cat);
+      html += '<div class="exp-item"><span class="cat-dot" style="background:'+c.color+'"></span>'
+        + '<div class="grow"><div>'+esc(e.note || c[uiLang])+'</div><div class="muted" style="font-size:13px">'+esc(c[uiLang])+'</div></div>'
+        + '<span class="exp-amt">'+fmt(e.amount)+'</span>'
+        + '<button class="icon-btn" onclick="editExpense('+e.id+')" aria-label="Засах">✎</button>'
+        + '<button class="icon-btn" onclick="deleteExpense('+e.id+')" aria-label="Устгах">✕</button></div>';
+    });
+    el.innerHTML = html;
+  }
+
+  /* income list grouped by day */
+  var iel = $('incList');
+  if(iel){
+    if(!incListData.length){ iel.innerHTML = '<div class="empty">'+esc(t.incEmpty)+'</div>'; }
+    else{
+      var isorted = incListData.slice().sort(function(a,b){ return b.date.localeCompare(a.date) || b.id-a.id; });
+      var ihtml = '', ilastDay = '';
+      isorted.forEach(function(e){
+        if(e.date !== ilastDay){
+          ilastDay = e.date;
+          var idaySum = incListData.filter(function(x){ return x.date===e.date; }).reduce(function(s,x){ return s+x.amount; }, 0);
+          var idd = new Date(e.date+'T00:00:00');
+          ihtml += '<div class="day-group"><div class="day-head"><span>'+idd.getDate()+'. '+t.months[idd.getMonth()]+'</span><span>+'+fmt(idaySum)+'</span></div>';
+        }
+        var sc = incSourceById(e.source || e.cat);
+        var srcName = sc[uiLang];
+        ihtml += '<div class="exp-item"><span class="cat-dot" style="background:'+sc.color+'"></span>'
+          + '<div class="grow"><div>'+esc(e.note || srcName)+'</div><div class="muted" style="font-size:13px">'+esc(srcName)+'</div></div>'
+          + '<span class="exp-amt" style="color:var(--green)">+'+fmt(e.amount)+'</span>'
+          + '<button class="icon-btn" onclick="editIncome('+e.id+')" aria-label="Засах">✎</button>'
+          + '<button class="icon-btn" onclick="deleteIncome('+e.id+')" aria-label="Устгах">✕</button></div>';
+      });
+      iel.innerHTML = ihtml;
+    }
+  }
+  renderReport();
+  renderRecurring();
+  renderBackupReminder();
+  renderWidget();
+}
+function saveExpense(ev){
+  ev.preventDefault();
+  var amt = parseFloat($('fAmount').value);
+  if(!(amt > 0)) return false;
+  var data = {amount: amt, cat: $('fCat').value, date: $('fDate').value || todayStr(), note: $('fNote').value.trim()};
+  var markRecurring = expenseRecurring;
+  var savedExpense = null;
+  if(editingId){
+    for(var i=0;i<expenses.length;i++) if(expenses[i].id===editingId){ expenses[i] = Object.assign({id:editingId}, data); savedExpense = expenses[i]; }
+    editingId = null; $('btnCancelEdit').classList.add('hidden');
+  } else {
+    data.id = nextId++; expenses.push(data); savedExpense = data;
+  }
+  if(markRecurring && savedExpense){
+    var dParts = savedExpense.date.split('-');
+    var mk = dParts[0] + '-' + dParts[1];
+    var dayNum = parseInt(dParts[2], 10) || 1;
+    var existingTmpl = null;
+    recurring.forEach(function(r){
+      if(!existingTmpl && r.amount === savedExpense.amount && r.cat === savedExpense.cat
+        && (r.note || '') === (savedExpense.note || '') && r.day === dayNum) existingTmpl = r;
+    });
+    if(existingTmpl){
+      if(!existingTmpl.applied || typeof existingTmpl.applied !== 'object') existingTmpl.applied = {};
+      if(!existingTmpl.applied[mk]) existingTmpl.applied[mk] = savedExpense.id;
+      existingTmpl.paused = false;
+    } else {
+      var tmpl = {id: nextRecurringId++, amount: savedExpense.amount, cat: savedExpense.cat,
+        note: savedExpense.note || '', day: dayNum, paused: false, startMonth: mk, applied: {}};
+      tmpl.applied[mk] = savedExpense.id;
+      recurring.push(tmpl);
+    }
+    savedExpense.recurringId = existingTmpl ? existingTmpl.id : recurring[recurring.length-1].id;
+  }
+  setExpenseRecurring(false);
+  var d = new Date(data.date+'T00:00:00');
+  monthCursor = new Date(d.getFullYear(), d.getMonth(), 1);
+  $('expForm').reset(); $('fDate').value = todayStr();
+  renderExpenses();
+  return false;
+}
+function editExpense(id){
+  var e = null; expenses.forEach(function(x){ if(x.id===id) e=x; });
+  if(!e) return;
+  editingId = id;
+  setExpenseRecurring(false);
+  $('fAmount').value = e.amount; $('fCat').value = e.cat; $('fDate').value = e.date; $('fNote').value = e.note || '';
+  $('btnCancelEdit').classList.remove('hidden');
+  renderExpenses();
+  $('fAmount').focus();
+}
+function cancelEdit(){ editingId = null; setExpenseRecurring(false); $('expForm').reset(); $('fDate').value = todayStr(); $('btnCancelEdit').classList.add('hidden'); renderExpenses(); }
+function deleteExpense(id){ expenses = expenses.filter(function(e){ return e.id!==id; }); if(editingId===id) cancelEdit(); renderExpenses(); }
+function saveBudget(){ var v = parseFloat($('fBudget').value); budget = (v>0) ? v : 0; saveState(); renderExpenses(); }
+function saveIncome(ev){
+  ev.preventDefault();
+  var amt = parseFloat($('iAmount').value);
+  if(!(amt > 0)) return false;
+  var data = {amount: amt, source: $('iSource').value, date: $('iDate').value || todayStr(), note: $('iNote').value.trim()};
+  if(editingIncId){
+    for(var i=0;i<incomes.length;i++) if(incomes[i].id===editingIncId){ incomes[i] = Object.assign({id:editingIncId}, data); }
+    editingIncId = null; var cb=$('btnCancelIncEdit'); if(cb) cb.classList.add('hidden');
+  } else {
+    data.id = nextIncId++; incomes.push(data);
+  }
+  var d = new Date(data.date+'T00:00:00');
+  monthCursor = new Date(d.getFullYear(), d.getMonth(), 1);
+  $('incForm').reset(); $('iDate').value = todayStr();
+  renderExpenses();
+  return false;
+}
+function editIncome(id){
+  var e = null; incomes.forEach(function(x){ if(x.id===id) e=x; });
+  if(!e) return;
+  editingIncId = id;
+  $('iAmount').value = e.amount; $('iSource').value = e.source || e.cat || 'salary'; $('iDate').value = e.date; $('iNote').value = e.note || '';
+  var cb=$('btnCancelIncEdit'); if(cb) cb.classList.remove('hidden');
+  renderExpenses();
+  /* re-apply values after render (render rebuilds select options) */
+  $('iAmount').value = e.amount; var sv=$('iSource'); if(sv) sv.value = e.source || e.cat || 'salary'; $('iDate').value = e.date; $('iNote').value = e.note || '';
+  $('iAmount').focus();
+  var f=$('incForm'); if(f) f.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function cancelIncEdit(){ editingIncId = null; var f=$('incForm'); if(f) f.reset(); var dEl=$('iDate'); if(dEl) dEl.value = todayStr(); var cb=$('btnCancelIncEdit'); if(cb) cb.classList.add('hidden'); renderExpenses(); }
+function deleteIncome(id){ incomes = incomes.filter(function(e){ return e.id!==id; }); if(editingIncId===id) cancelIncEdit(); else renderExpenses(); }
+
+
+/* ================= НӨӨЦ САНУУЛГА ================= */
+function backupReminderReason(){
+  var count = expenses.length + incomes.length;
+  if(count === 0) return null;
+  if(backupMeta.dismissedUntil && Date.now() < backupMeta.dismissedUntil) return null;
+  if(!backupMeta.lastBackupAt){
+    return 'Та хараахан нөөц файл татаагүй байна. Өгөгдөл зөвхөн энэ төхөөрөмжийн браузер дээр хадгалагддаг тул нэг удаа нөөцлөөд найдвартай газар хадгалаарай.';
+  }
+  var last = new Date(backupMeta.lastBackupAt).getTime();
+  if(!isNaN(last)){
+    var days = Math.floor((Date.now() - last) / 86400000);
+    if(days >= 30) return 'Сүүлийн нөөцөөс хойш ' + days + ' хоног өнгөрчээ. Шинэ нөөц татаж аваарай.';
+  }
+  var newEntries = count - (backupMeta.entriesAtBackup || 0);
+  if(newEntries >= 20) return 'Сүүлийн нөөцөөс хойш ' + newEntries + ' шинэ бичлэг нэмэгдсэн байна. Нөөцөө шинэчлээрэй.';
+  return null;
+}
+function renderBackupReminder(){
+  var line = $('lastBackupLine');
+  if(line){
+    line.textContent = backupMeta.lastBackupAt
+      ? 'Сүүлийн нөөц: ' + String(backupMeta.lastBackupAt).slice(0, 10)
+      : 'Сүүлийн нөөц: хараахан хийгээгүй байна.';
+  }
+  var wrap = $('backupReminder'); if(!wrap) return;
+  var reason = backupReminderReason();
+  if(!reason){ wrap.innerHTML = ''; return; }
+  wrap.innerHTML = '<div class="card backup-reminder">'
+    + '<h3>Нөөцөө шинэчлэх цаг боллоо</h3>'
+    + '<p style="margin:0 0 12px">' + esc(reason) + '</p>'
+    + '<div class="row"><button class="btn primary grow" onclick="downloadBackup()">Нөөц татах</button>'
+    + '<button class="btn" onclick="dismissBackupReminder()">Дараа сануулах</button></div></div>';
+}
+function dismissBackupReminder(){
+  backupMeta.dismissedUntil = Date.now() + 7 * 86400000;
+  saveState();
+  renderBackupReminder();
+}
+
+/* ================= ДАВТАГДДАГ ЗАРДАЛ ================= */
+function monthKeyOf(y, m){ return y + '-' + String(m + 1).padStart(2, '0'); }
+function applyRecurring(){
+  var today = new Date();
+  var curKey = monthKeyOf(today.getFullYear(), today.getMonth());
+  var changed = false;
+  recurring.forEach(function(tmpl){
+    if(tmpl.paused) return;
+    if(!(tmpl.amount > 0)) return;
+    if(!tmpl.applied || typeof tmpl.applied !== 'object' || Array.isArray(tmpl.applied)) tmpl.applied = {};
+    var start = (typeof tmpl.startMonth === 'string' && /^\d{4}-\d{2}$/.test(tmpl.startMonth)) ? tmpl.startMonth : curKey;
+    var y = parseInt(start.slice(0, 4), 10), m = parseInt(start.slice(5, 7), 10) - 1;
+    if(isNaN(y) || isNaN(m) || m < 0 || m > 11){ y = today.getFullYear(); m = today.getMonth(); }
+    for(var iter = 0; iter < 36; iter++){
+      var key = monthKeyOf(y, m);
+      if(key > curKey) break;
+      var lastDay = new Date(y, m + 1, 0).getDate();
+      var effDay = Math.min(Math.max(1, tmpl.day || 1), lastDay);
+      if(key === curKey && today.getDate() < effDay) break;
+      if(!tmpl.applied[key]){
+        var dateStr = key + '-' + String(effDay).padStart(2, '0');
+        var existing = null;
+        expenses.forEach(function(e){ if(!existing && e.recurringId === tmpl.id && String(e.date).slice(0, 7) === key) existing = e; });
+        if(existing){
+          tmpl.applied[key] = existing.id;
+        } else {
+          var ne = {id: nextId++, amount: tmpl.amount, cat: tmpl.cat, date: dateStr,
+            note: tmpl.note || catById(tmpl.cat).mn, recurringId: tmpl.id};
+          expenses.push(ne);
+          tmpl.applied[key] = ne.id;
+        }
+        changed = true;
+      }
+      m++; if(m > 11){ m = 0; y++; }
+    }
+  });
+  if(changed) saveState();
+  return changed;
+}
+function setExpenseRecurring(v){
+  expenseRecurring = !!v;
+  var btn = $('btnRecurringToggle'); if(!btn) return;
+  btn.classList.toggle('active', expenseRecurring);
+  btn.setAttribute('aria-pressed', expenseRecurring ? 'true' : 'false');
+  btn.textContent = expenseRecurring ? '↻ Сар бүр давтагдана ✓' : '↻ Сар бүр давтах';
+  var hint = $('recurringToggleHint');
+  if(hint) hint.textContent = expenseRecurring
+    ? 'Энэ зардал сар бүрийн энэ өдөр автоматаар нэмэгдэнэ.'
+    : 'Түрээс, утасны төлбөр шиг сар бүр давтагддаг бол тэмдэглээрэй.';
+}
+function toggleExpenseRecurring(){ setExpenseRecurring(!expenseRecurring); }
+function renderRecurring(){
+  var sel = $('rCat');
+  if(sel){
+    var cur = sel.value;
+    sel.innerHTML = CATS.map(function(c){ return '<option value="' + c.id + '">' + esc(c.mn) + '</option>'; }).join('');
+    if(cur) sel.value = cur;
+  }
+  var list = $('recurringList'); if(!list) return;
+  if(!recurring.length){
+    list.innerHTML = '<div class="empty">Давтагддаг зардал хараахан байхгүй байна. Доор нэмэх, эсвэл зардал нэмэхдээ «Сар бүр давтах» гэж тэмдэглээрэй.</div>';
+    return;
+  }
+  var sorted = recurring.slice().sort(function(a, b){ return (a.day || 1) - (b.day || 1); });
+  list.innerHTML = sorted.map(function(r){
+    var c = catById(r.cat);
+    var name = r.note || c.mn;
+    return '<div class="rec-item"><span class="cat-dot" style="background:' + c.color + '; margin-top:5px"></span>'
+      + '<div class="grow"><div><b>' + esc(name) + '</b> '
+      + (r.paused ? '<span class="pill amber">Түр зогссон</span>' : '<span class="pill green">Идэвхтэй</span>') + '</div>'
+      + '<div class="muted" style="font-size:13px">Сар бүрийн ' + esc(r.day) + '-нд · ' + esc(c.mn) + '</div>'
+      + '<div class="rec-actions">'
+      + '<button class="btn small" onclick="toggleRecurringPause(' + r.id + ')">' + (r.paused ? 'Үргэлжлүүлэх' : 'Түр зогсоох') + '</button>'
+      + '<button class="btn small" onclick="editRecurring(' + r.id + ')">Засах</button>'
+      + '<button class="btn small" onclick="deleteRecurring(' + r.id + ')">Устгах</button>'
+      + '</div></div>'
+      + '<span class="exp-amt">' + fmt(r.amount) + '</span></div>';
+  }).join('');
+}
+function saveRecurring(ev){
+  ev.preventDefault();
+  var amt = parseFloat($('rAmount').value);
+  var day = parseInt($('rDay').value, 10);
+  if(!(amt > 0) || isNaN(day)) return false;
+  day = Math.min(31, Math.max(1, day));
+  var data = {amount: amt, cat: $('rCat').value, note: $('rNote').value.trim(), day: day};
+  if(editingRecurringId){
+    recurring.forEach(function(r){ if(r.id === editingRecurringId) Object.assign(r, data); });
+    editingRecurringId = null;
+    $('btnCancelRecurringEdit').classList.add('hidden');
+    $('btnSaveRecurring').textContent = 'Давтагддаг зардал нэмэх';
+  } else {
+    var today = new Date();
+    recurring.push(Object.assign({id: nextRecurringId++, paused: false,
+      startMonth: monthKeyOf(today.getFullYear(), today.getMonth()), applied: {}}, data));
+  }
+  $('recForm').reset();
+  applyRecurring();
+  saveState();
+  renderExpenses();
+  return false;
+}
+function editRecurring(id){
+  var r = null; recurring.forEach(function(x){ if(x.id === id) r = x; });
+  if(!r) return;
+  editingRecurringId = id;
+  renderRecurring();
+  $('rNote').value = r.note || '';
+  $('rAmount').value = r.amount;
+  $('rCat').value = r.cat;
+  $('rDay').value = r.day;
+  $('btnCancelRecurringEdit').classList.remove('hidden');
+  $('btnSaveRecurring').textContent = 'Шинэчлэх';
+  $('recForm').scrollIntoView({behavior: 'smooth', block: 'center'});
+}
+function cancelRecurringEdit(){
+  editingRecurringId = null;
+  $('recForm').reset();
+  $('btnCancelRecurringEdit').classList.add('hidden');
+  $('btnSaveRecurring').textContent = 'Давтагддаг зардал нэмэх';
+  renderRecurring();
+}
+function toggleRecurringPause(id){
+  recurring.forEach(function(r){
+    if(r.id !== id) return;
+    r.paused = !r.paused;
+    if(!r.paused){
+      /* Зогссон саруудад нөхөж нэмэхгүй — энэ сараас үргэлжилнэ */
+      var today = new Date();
+      r.startMonth = monthKeyOf(today.getFullYear(), today.getMonth());
+    }
+  });
+  applyRecurring();
+  saveState();
+  renderExpenses();
+}
+function deleteRecurring(id){
+  recurring = recurring.filter(function(r){ return r.id !== id; });
+  if(editingRecurringId === id) cancelRecurringEdit();
+  saveState();
+  renderExpenses();
+}
+
+/* ================= САРЫН ТАЙЛАН ================= */
+function totalsForMonth(y, m){
+  var exp = 0, inc = 0;
+  expenses.forEach(function(e){ var d = new Date(e.date + 'T00:00:00'); if(d.getFullYear() === y && d.getMonth() === m) exp += e.amount; });
+  incomes.forEach(function(e){ var d = new Date(e.date + 'T00:00:00'); if(d.getFullYear() === y && d.getMonth() === m) inc += e.amount; });
+  return {exp: exp, inc: inc, balance: inc - exp};
+}
+function fmtSigned(n){
+  if(n > 0) return '+' + fmt(n);
+  if(n < 0) return '−' + fmt(-n);
+  return fmt(0);
+}
+function fmtDiffPct(cur, prev){
+  if(prev === 0) return cur === 0 ? '0%' : 'шинэ';
+  var pct = (cur - prev) / Math.abs(prev) * 100;
+  var txt = (Math.abs(pct) >= 10 || pct === 0) ? String(Math.round(pct)) : pct.toFixed(1);
+  return (pct > 0 ? '+' : '') + txt + '%';
+}
+function renderReport(){
+  var el = $('monthlyReport'); if(!el) return;
+  var y = monthCursor.getFullYear(), m = monthCursor.getMonth();
+  var cur = totalsForMonth(y, m);
+  var prevDate = new Date(y, m - 1, 1);
+  var prev = totalsForMonth(prevDate.getFullYear(), prevDate.getMonth());
+  var mnMonths = UI.mn.months;
+  var rows = [
+    {label: 'Орлого', cur: cur.inc, prev: prev.inc, goodWhenUp: true},
+    {label: 'Зардал', cur: cur.exp, prev: prev.exp, goodWhenUp: false},
+    {label: 'Үлдэгдэл', cur: cur.balance, prev: prev.balance, goodWhenUp: true}
+  ];
+  var html = '<p class="muted" style="margin:0 0 4px">' + esc(mnMonths[m]) + ' ' + y
+    + ' · өмнөх сартай (' + esc(mnMonths[prevDate.getMonth()]) + ' ' + prevDate.getFullYear() + ') харьцуулсан</p>';
+  rows.forEach(function(r){
+    var diff = r.cur - r.prev;
+    var cls = diff === 0 ? 'muted' : (((diff > 0) === r.goodWhenUp) ? 'diff-good' : 'diff-bad');
+    html += '<div class="report-row"><div><b>' + esc(r.label) + '</b>'
+      + '<div class="muted" style="font-size:13px">Өмнөх сар: ' + fmt(r.prev) + '</div></div>'
+      + '<div><div class="report-amt">' + fmt(r.cur) + '</div>'
+      + '<div class="report-diff ' + cls + '">Өмнөх сараас ' + fmtSigned(diff) + ' (' + fmtDiffPct(r.cur, r.prev) + ')</div></div></div>';
+  });
+  var list = monthExpenses();
+  html += '<h4 style="margin:14px 0 4px; font-size:15px">Ангиллаар</h4>';
+  if(!list.length){
+    html += '<div class="empty">Энэ сард зардал байхгүй байна.</div>';
+  } else {
+    var byCat = {};
+    list.forEach(function(e){ byCat[e.cat] = (byCat[e.cat] || 0) + e.amount; });
+    html += '<div class="report-cat">' + Object.keys(byCat).sort(function(a, b){ return byCat[b] - byCat[a]; }).map(function(cid){
+      var c = catById(cid);
+      var pct = cur.exp ? Math.round(byCat[cid] / cur.exp * 100) : 0;
+      return '<div class="bar-row"><span>' + esc(c.mn) + '</span>'
+        + '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + c.color + '"></div></div>'
+        + '<span class="bar-amt">' + fmt(byCat[cid]) + ' · ' + pct + '%</span></div>';
+    }).join('') + '</div>';
+  }
+  el.innerHTML = html;
+}
+
+/* ================= LANGUAGE: NAV ================= */
+function setLearnLang(l){
+  learnLang = l;
+  dailyDone = dailyDoneFor(l);
+  $('ltEn').classList.toggle('active', l==='en');
+  $('ltCs').classList.toggle('active', l==='cs');
+  $('curLevelPill').textContent = 'Түвшин: ' + curLevel[l];
+  $('langIntro').textContent = l==='en'
+    ? 'English — түвшин бүрд 2 хичээл, хичээл бүрд 4 үг, 1 дүрмийн хичээл, хэлц үг цээжлэх ба өгүүлбэр зохиох даалгавартай.'
+    : 'Čeština — түвшин бүрд 2 хичээл, хичээл бүрд 4 үг, 1 дүрмийн хичээл, хэлц үг цээжлэх ба өгүүлбэр зохиох даалгавартай.';
+  saveState();
+  closeLesson(); renderLessons(); renderDaily(); renderProgress();
+}
+function showSub(name){
+  var subs = ['lessons','daily','placement','progress'];
+  subs.forEach(function(s){ $('sub'+s.charAt(0).toUpperCase()+s.slice(1)).classList.toggle('hidden', s!==name); });
+  var btns = document.querySelectorAll('.subnav button');
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-sub')===name);
+  $('quizCard').classList.add('hidden');
+  if(name==='progress') renderProgress();
+  if(name==='daily') renderDaily();
+}
+
+/* ================= LESSONS ================= */
+function lessonsOf(lang){ return LESSONS[lang]; }
+function renderLessons(){
+  var wrap = $('lessonList'); wrap.classList.remove('hidden');
+  $('lessonDetail').classList.add('hidden');
+  var html = '';
+  LEVELS.forEach(function(lv){
+    html += '<div class="level-row"><span class="pill '+(curLevel[learnLang]===lv?'blue':'')+'">'+lv+(curLevel[learnLang]===lv?' · Таны түвшин':'')+'</span></div>';
+    lessonsOf(learnLang).forEach(function(les, idx){
+      if(les.lv !== lv) return;
+      var done = completed[learnLang+'-'+idx];
+      html += '<div class="lesson"><div class="lesson-head"><div><div class="lesson-title">'+esc(les.title)+'</div>'
+        + '<div class="muted">4 үгийн карт · дүрмийн хичээл · 2 хэлц үг · өгүүлбэр зохиох · тест</div></div>'
+        + (done ? '<span class="pill green">Дууссан</span>' : '')
+        + '</div><div class="row" style="margin-top:10px"><button class="btn blue small" onclick="openLesson('+idx+')">Хичээл нээх</button></div></div>';
+    });
+  });
+  wrap.innerHTML = html;
+}
+function flipCard(el){
+  var tr = el.querySelector('.t'), ex = el.querySelector('.e'), hint = el.querySelector('.hint');
+  var show = tr.classList.contains('hidden');
+  tr.classList.toggle('hidden', !show); ex.classList.toggle('hidden', !show);
+  hint.textContent = show ? '' : 'Орчуулгыг харахын тулд дар';
+}
+function wordCards(words){
+  return words.map(function(w){
+    return '<button class="flash" onclick="flipCard(this)"><span class="w">'+esc(w[0])+'</span>'
+      + '<span class="t hidden">'+esc(w[1])+'</span><span class="e hidden">'+esc(w[2])+'</span>'
+      + '<span class="hint">Орчуулгыг харахын тулд дар</span></button>';
+  }).join('');
+}
+function openLesson(idx){
+  var les = lessonsOf(learnLang)[idx];
+  $('lessonList').classList.add('hidden');
+  var d = $('lessonDetail'); d.classList.remove('hidden');
+  var phrases = les.phrases.map(function(p, i){
+    return '<div style="margin-bottom:10px"><div class="phrase-big" style="font-size:18px">'+esc(p[0])+'</div><div class="muted">'+esc(p[1])+'</div>'
+      + '<button class="btn small" style="margin-top:6px" onclick="markPhrase(this)">Цээжилсэн</button></div>';
+  }).join('');
+  d.innerHTML = '<div class="card"><button class="btn ghost small" onclick="closeLesson()">‹ Бүх хичээл рүү буцах</button>'
+    + '<h2 style="margin-top:6px">'+esc(les.lv)+' · '+esc(les.title)+'</h2>'
+    + '<h3 style="margin-top:14px">Үгийн карт (4)</h3><div class="flash-grid">'+wordCards(les.words)+'</div>'
+    + '<div class="grammar"><h4>'+esc(les.grammar.t)+'</h4><p style="margin:0">'+esc(les.grammar.body)+'</p><ul>'
+    + les.grammar.ex.map(function(e){ return '<li>'+esc(e)+'</li>'; }).join('') + '</ul>'
+    + '<p style="margin:10px 0 4px"><b>Дасгал:</b> '+esc(les.grammar.q.q)+'</p><div id="grammarQ"></div></div>'
+    + '<div class="task"><h4>Даалгавар 1: Хэлц үг цээжлэх</h4>'+phrases+'</div>'
+    + '<div class="task"><h4>Даалгавар 2: Өгүүлбэр зохиох</h4>'
+    + '<p class="muted" style="margin-top:0">Дараах үгсийг оруулан өгүүлбэр зохиогоорой: <b>'+les.sentence.words.map(esc).join(', ')+'</b></p>'
+    + '<textarea id="lessonSentence" rows="2" placeholder="Өгүүлбэрээ энд бичээрэй..."></textarea>'
+    + '<div class="row" style="margin-top:8px"><button class="btn blue" onclick="checkLessonSentence('+idx+')">Шалгах</button>'
+    + '<button class="btn" onclick="toggleModel(\'lessonModel\')">Загвар хариулт</button><span class="pill green hidden" id="lessonSentencePill">Дууссан</span></div>'
+    + '<div class="hidden" id="lessonModel" style="margin-top:8px"><i>'+esc(les.sentence.model)+'</i></div>'
+    + '<div id="lessonSentenceFeedback" style="margin-top:6px"></div></div>'
+    + '<div class="row" style="margin-top:16px"><button class="btn primary" onclick="startLessonTest('+idx+')">Хичээлийн тест өгөх</button></div>'
+    + '</div>';
+  renderGrammarQ(idx);
+  window.scrollTo(0,0);
+}
+function closeLesson(){ $('lessonDetail').classList.add('hidden'); $('lessonDetail').innerHTML=''; $('lessonList').classList.remove('hidden'); $('quizCard').classList.add('hidden'); }
+function markPhrase(btn){ btn.textContent = 'Цээжилсэн ✓'; btn.disabled = true; }
+function toggleModel(id){ $(id).classList.toggle('hidden'); }
+function renderGrammarQ(idx){
+  var g = lessonsOf(learnLang)[idx].grammar.q;
+  $('grammarQ').innerHTML = g.opts.map(function(o, i){
+    return '<button class="opt" onclick="answerGrammar(this,'+i+','+g.a+')">'+esc(o)+'</button>';
+  }).join('');
+}
+function answerGrammar(btn, picked, correct){
+  var opts = btn.parentElement.querySelectorAll('.opt');
+  for(var i=0;i<opts.length;i++){ opts[i].disabled = true; if(i===correct) opts[i].classList.add('correct'); else if(opts[i]===btn) opts[i].classList.add('wrong'); }
+}
+function sentenceCheck(text, words){
+  var low = ' ' + text.toLowerCase() + ' ';
+  return words.every(function(w){ return low.indexOf(w.toLowerCase()) !== -1; });
+}
+function checkLessonSentence(idx){
+  var les = lessonsOf(learnLang)[idx];
+  var txt = $('lessonSentence').value.trim();
+  var fb = $('lessonSentenceFeedback');
+  if(sentenceCheck(txt, les.sentence.words)){ fb.innerHTML = '<span class="pill green">Зөв! Хоёр үг нь орсон байна.</span>'; $('lessonSentencePill').classList.remove('hidden'); }
+  else fb.innerHTML = '<span class="pill amber">2 үгийг хоёуланг нь оруулаарай: '+les.sentence.words.map(esc).join(', ')+'</span>';
+}
+
+/* ================= QUIZ ENGINE ================= */
+function buildQuestionsFromWords(words, count){
+  var pool = [];
+  lessonsOf(learnLang).forEach(function(l){ l.words.forEach(function(w){ pool.push(w); }); });
+  var qs = [], used = {};
+  var shuffled = words.slice().sort(function(){ return Math.random()-0.5; });
+  for(var i=0;i<shuffled.length && qs.length<count;i++){
+    var w = shuffled[i];
+    var distr = pool.filter(function(x){ return x[1]!==w[1]; }).sort(function(){ return Math.random()-0.5; }).slice(0,2);
+    var opts = [w[1], distr[0][1], distr[1][1]].sort(function(){ return Math.random()-0.5; });
+    qs.push({q:'"'+w[0]+'" — зөв орчуулга?', opts:opts, a:opts.indexOf(w[1])});
+    used[w[0]] = true;
+  }
+  return qs;
+}
+function runQuiz(cardEl, title, questions, onDone, opts){
+  var allowDontKnow = !!(opts && opts.allowDontKnow);
+  quizState = {answers:{}, questions:questions, onDone:onDone, card:cardEl, allowDontKnow:allowDontKnow};
+  cardEl.classList.remove('hidden');
+  var html = '<h2>'+esc(title)+'</h2>';
+  if(allowDontKnow) html += '<p class="muted" style="margin-top:0">Мэдэхгүй асуултад таамаглан сонгохгүй, <b>«Мэдэхгүй»</b> гэж тэмдэглээрэй. Тэр нь оноо нэмэхгүй, буруу хариулт гэж ч тооцогдохгүй — харин түвшинг тань бодитоор тогтооход тусална.</p>';
+  questions.forEach(function(q, qi){
+    html += '<div class="q-block"><div class="q-text">'+(qi+1)+'. '+esc(q.q)+'</div>';
+    q.opts.forEach(function(o, oi){ html += '<button class="opt" data-q="'+qi+'" data-o="'+oi+'" onclick="pickOpt(this)">'+esc(o)+'</button>'; });
+    if(allowDontKnow) html += '<button class="opt dont-know" data-q="'+qi+'" data-o="-1" onclick="pickOpt(this)">Мэдэхгүй</button>';
+    html += '</div>';
+  });
+  html += '<button class="btn primary" onclick="submitQuiz()">Дүнг шалгах</button><div id="quizResult" style="margin-top:12px"></div>';
+  cardEl.innerHTML = html;
+  cardEl.scrollIntoView({behavior:'smooth'});
+}
+function pickOpt(btn){
+  var q = btn.getAttribute('data-q');
+  quizState.answers[q] = parseInt(btn.getAttribute('data-o'), 10);
+  var opts = btn.parentElement.querySelectorAll('.opt');
+  for(var i=0;i<opts.length;i++) opts[i].classList.toggle('selected', opts[i]===btn);
+}
+function submitQuiz(){
+  if(!quizState) return;
+  var qs = quizState.questions, score = 0, dontKnow = 0, wrong = 0, unanswered = 0;
+  qs.forEach(function(q, qi){
+    var picked = quizState.answers[qi];
+    var opts = quizState.card.querySelectorAll('.opt[data-q="'+qi+'"]');
+    opts.forEach(function(o){
+      var oi = parseInt(o.getAttribute('data-o'), 10);
+      o.disabled = true; o.classList.remove('selected');
+      if(oi === q.a) o.classList.add('correct');
+      else if(picked === oi && oi === -1) o.classList.add('dont-know-picked');
+      else if(picked === oi) o.classList.add('wrong');
+    });
+    if(picked === q.a) score++;
+    else if(picked === -1) dontKnow++;
+    else if(picked === undefined) unanswered++;
+    else wrong++;
+  });
+  var res = quizState.card.querySelector('[id="quizResult"]');
+  if(res){
+    var detail = 'оноо авлаа';
+    if(quizState.allowDontKnow){
+      detail = 'Зөв: '+score+' · Буруу: '+wrong+' · Мэдэхгүй: '+dontKnow+(unanswered ? ' · Хариулаагүй: '+unanswered : '');
+    }
+    res.innerHTML = '<div class="score-big">'+score+' / '+qs.length+'</div><div class="muted">'+detail+'</div>';
+  }
+  var cb = quizState.onDone; quizState = null;
+  if(cb) cb(score, qs.length, {dontKnow:dontKnow, wrong:wrong, unanswered:unanswered});
+}
+function startLessonTest(idx){
+  var les = lessonsOf(learnLang)[idx];
+  var qs = buildQuestionsFromWords(les.words, 4);
+  qs.push(les.grammar.q);
+  showSub('lessons');
+  runQuiz($('quizCard'), les.lv+' · '+les.title+' — test', qs, function(score, total){
+    testHistory.unshift({label: les.title+' ('+learnLang.toUpperCase()+' '+les.lv+')', score:score, total:total, date: todayStr()});
+    if(score >= Math.ceil(total*0.6)){ completed[learnLang+'-'+idx] = true; }
+    renderLessons(); renderProgress();
+  });
+}
+
+/* ================= PLACEMENT ================= */
+function startPlacement(){
+  $('placementIntro').classList.add('hidden');
+  $('placementResult').classList.add('hidden');
+  runQuiz($('placementQuiz'), 'Түвшин тогтоох тест — '+(learnLang==='en'?'English':'Čeština'), PLACEMENT[learnLang], function(score, total, detail){
+    var lv = score<=3 ? 'A1' : score<=6 ? 'A2' : score<=9 ? 'B1' : 'B2';
+    curLevel[learnLang] = lv;
+    $('curLevelPill').textContent = 'Түвшин: ' + lv;
+    testHistory.unshift({label:'Түвшин тогтоох тест ('+learnLang.toUpperCase()+')', score:score, total:total, date: todayStr()});
+    var r = $('placementResult'); r.classList.remove('hidden');
+    var breakdown = detail ? 'Зөв: '+score+' · Буруу: '+detail.wrong+' · Мэдэхгүй: '+detail.dontKnow+(detail.unanswered ? ' · Хариулаагүй: '+detail.unanswered : '')+'. ' : '';
+    r.innerHTML = '<h2>Таны түвшин: '+lv+'</h2><p class="muted">'+score+' / '+total+' оноо. '+breakdown+'Хичээлүүд тань '+lv+' түвшнээсээ эхэлнэ.</p>'
+      + '<button class="btn blue" onclick="showSub(\'lessons\'); renderLessons();">Хичээл рүү явах</button>';
+    renderLessons(); renderProgress();
+  }, {allowDontKnow:true});
+}
+
+/* ================= DAILY TASKS ================= */
+function dailyWords(){
+  var pool = [];
+  lessonsOf(learnLang).forEach(function(l){ l.words.forEach(function(w){ pool.push(w); }); });
+  var start = (dayOfYear()*4) % pool.length, out = [];
+  for(var i=0;i<4;i++) out.push(pool[(start+i)%pool.length]);
+  return out;
+}
+function renderDaily(){
+  dailyDone = dailyDoneFor(learnLang);
+  renderNewAssign();
+  var ph = DAILY_PHRASES[learnLang][dayOfYear() % DAILY_PHRASES[learnLang].length];
+  $('dailyPhrase').textContent = ph[0];
+  $('dailyPhraseTr').textContent = ph[1];
+  $('dailyWords').innerHTML = wordCards(dailyWords());
+  var st = DAILY_SENTENCES[learnLang][dayOfYear() % DAILY_SENTENCES[learnLang].length];
+  $('dailySentencePrompt').innerHTML = 'Дараах үгсийг оруулан өгүүлбэр зохиогоорой: <b>'+st.words.map(esc).join(', ')+'</b>';
+  $('dailyModel').innerHTML = '<i>'+esc(st.model)+'</i>';
+  $('memoDonePill').classList.toggle('hidden', !dailyDone.memo);
+  $('btnMemoDone').disabled = dailyDone.memo;
+  $('sentenceDonePill').classList.toggle('hidden', !dailyDone.sentence);
+}
+function markDailyMemo(){ dailyDone.memo = true; saveState(); renderDaily(); renderProgress(); }
+function checkDailySentence(){
+  var st = DAILY_SENTENCES[learnLang][dayOfYear() % DAILY_SENTENCES[learnLang].length];
+  var txt = $('dailySentence').value.trim();
+  var fb = $('dailySentenceFeedback');
+  if(sentenceCheck(txt, st.words)){ dailyDone.sentence = true; saveState(); fb.innerHTML = '<span class="pill green">Зөв! Хоёр үг нь орсон байна.</span>'; }
+  else fb.innerHTML = '<span class="pill amber">2 үгийг хоёуланг нь оруулаарай: '+st.words.map(esc).join(', ')+'</span>';
+  renderDaily(); renderProgress();
+  /* renderDaily rebuilt the DOM, restore feedback */
+  var fb2 = $('dailySentenceFeedback'); if(fb2 && dailyDone.sentence) fb2.innerHTML = '<span class="pill green">Зөв! Хоёр үг нь орсон байна.</span>';
+}
+
+/* ================= ӨНӨӨДРИЙН ШИНЭ ДААЛГАВАР ================= */
+function newWordsForToday(lang){
+  var lvl = curLevel[lang] || 'A1';
+  var pool = (NEW_WORDS[lang] && NEW_WORDS[lang][lvl]) || [];
+  if(!pool.length) return [];
+  var start = (dayOfYear()*4) % pool.length, out = [];
+  for(var i=0;i<4 && i<pool.length;i++) out.push(pool[(start+i)%pool.length]);
+  return out;
+}
+function renderNewAssign(){
+  var wrap = $('newAssignWrap'); if(!wrap) return;
+  var words = newWordsForToday(learnLang);
+  var st = newAssignFor(learnLang);
+  var lvlLabel = (learnLang==='en' && curLevel[learnLang]==='B2') ? 'B2–C1' : curLevel[learnLang];
+  var allDone = st.cards && st.test && st.sentence;
+  var req = words.slice(0,2);
+  var model = req.map(function(w){ return w[2]; }).join(' ');
+  var html = '<div class="card new-assign">'
+    + '<div class="row" style="justify-content:space-between"><h2 style="margin:0">Өнөөдрийн шинэ даалгавар</h2><span class="pill green">Шинэ</span></div>'
+    + '<p class="muted" style="margin-top:6px">Өдөр бүр хичээлд байхгүй 4 шинэ үг — таны түвшинд тааруулсан: '+(learnLang==='en'?'English':'Čeština')+' '+esc(lvlLabel)+'. Маргааш шинэ багц ирнэ. Дуусгасан хэсэг бүр энэ өдрийн нэрээр хадгалагдана.</p>'
+    + (allDone ? '<p><span class="pill green">Өнөөдрийн даалгавар дууссан ✓</span></p>' : '')
+    + '<h3 style="margin-top:14px">1. Шинэ үгсээ картаар цээжлэх</h3>'
+    + '<div class="flash-grid">'+wordCards(words)+'</div>'
+    + '<div class="row" style="margin-top:12px"><button class="btn primary" id="btnNewCards" onclick="markNewCards()" '+(st.cards?'disabled':'')+'>Цээжилсэн гэж тэмдэглэх</button>'
+    + (st.cards ? '<span class="pill green">Дууссан</span>' : '') + '</div>'
+    + '<h3 style="margin-top:18px">2. Давталтын тест</h3>'
+    + '<p class="muted">Шинэ үгс болон сурсан үгсээс тест өгнө.</p>'
+    + '<div class="row"><button class="btn blue" onclick="startNewTest()">Тест эхлүүлэх</button>'
+    + (st.test ? '<span class="pill green">Дууссан'+(st.score?' · '+esc(st.score):'')+'</span>' : '') + '</div>'
+    + '<h3 style="margin-top:18px">3. Өгүүлбэр зохиох</h3>'
+    + '<p class="muted">Дараах үгүүдийг оруулан өгүүлбэр зохиогоорой: <b>'+req.map(function(w){ return esc(w[0]); }).join(', ')+'</b></p>'
+    + '<textarea id="newSentence" rows="3" placeholder="Өгүүлбэрээ энд бичээрэй..."></textarea>'
+    + '<div class="row" style="margin-top:10px"><button class="btn blue" onclick="checkNewSentence()">Шалгах</button>'
+    + '<button class="btn" onclick="toggleModel(\'newModel\')">Загвар хариулт харах</button>'
+    + (st.sentence ? '<span class="pill green">Дууссан</span>' : '') + '</div>'
+    + '<div class="hidden" id="newModel" style="margin-top:10px"><i>'+esc(model)+'</i></div>'
+    + '<div id="newSentenceFeedback" style="margin-top:8px"></div>'
+    + '</div>';
+  wrap.innerHTML = html;
+}
+function markNewCards(){ var st = newAssignFor(learnLang); st.cards = true; saveState(); renderNewAssign(); renderProgress(); }
+function startNewTest(){
+  var words = newWordsForToday(learnLang);
+  /* learned words as extra questions if available */
+  var learned = [];
+  lessonsOf(learnLang).forEach(function(l, idx){ if(completed[learnLang+'-'+idx]) l.words.forEach(function(w){ learned.push(w); }); });
+  var qs = buildQuestionsFromWords(words, 4);
+  if(learned.length && qs.length < 6){ var extra = buildQuestionsFromWords(learned.slice(0,4), 2); qs = qs.concat(extra); }
+  if(!qs.length) return;
+  showSub('daily');
+  runQuiz($('quizCard'), 'Өнөөдрийн шинэ даалгавар — тест', qs, function(score, total){
+    var st = newAssignFor(learnLang); st.test = true; st.score = score + ' / ' + total; saveState();
+    testHistory.unshift({label:'Өнөөдрийн шинэ даалгавар ('+learnLang.toUpperCase()+' '+curLevel[learnLang]+')', score:score, total:total, date: todayStr()});
+    saveState(); renderNewAssign(); renderProgress();
+  });
+}
+function checkNewSentence(){
+  var words = newWordsForToday(learnLang);
+  var req = words.slice(0,2).map(function(w){ return w[0]; });
+  var el = $('newSentence'); var txt = el ? el.value.trim() : '';
+  var st = newAssignFor(learnLang);
+  if(sentenceCheck(txt, req)){ st.sentence = true; saveState(); renderNewAssign(); renderProgress(); var fb = $('newSentenceFeedback'); if(fb) fb.innerHTML = '<span class="pill green">Зөв! Хоёр үг нь орсон байна.</span>'; }
+  else { var fb2 = $('newSentenceFeedback'); if(fb2) fb2.innerHTML = '<span class="pill amber">2 үгийг хоёуланг нь оруулаарай: '+req.map(esc).join(', ')+'</span>'; }
+}
+
+/* ================= WEEKLY + PROGRESS ================= */
+function daysToSunday(){ var d = new Date(); var diff = (7 - d.getDay()) % 7; return diff; }
+function completedCount(){ return Object.keys(completed).filter(function(k){ return k.indexOf(learnLang+'-')===0; }).length; }
+function renderProgress(){
+  saveState();
+  var total = lessonsOf(learnLang).length;
+  var done = completedCount();
+  var na = newAssignFor(learnLang);
+  $('progressSummary').innerHTML = '<div class="row" style="justify-content:space-between"><span>Дууссан хичээл ('+(learnLang==='en'?'English':'Čeština')+')</span><b>'+done+' / '+total+'</b></div>'
+    + '<div class="progress-track"><div class="progress-fill" style="width:'+(total?Math.round(done/total*100):0)+'%;background:var(--blue)"></div></div>'
+    + '<div class="muted" style="margin-top:8px">Түвшин: '+curLevel[learnLang]+' · Өнөөдрийн даалгавар: хэлц үг '+(dailyDone.memo?'✓':'—')+', өгүүлбэр '+(dailyDone.sentence?'✓':'—')+'</div>'
+    + '<div class="muted" style="margin-top:4px">Өнөөдрийн шинэ даалгавар: карт '+(na.cards?'✓':'—')+', тест '+(na.test?'✓':'—')+', өгүүлбэр '+(na.sentence?'✓':'—')+'</div>';
+  var d = daysToSunday();
+  $('weeklyLine').textContent = done===0
+    ? 'Эхлээд дор хаяж 1 хичээл дуусгаарай — давталт шалгалт нь дууссан хичээлийн үгсээс бүрдэнэ.'
+    : 'Дараагийн давталт шалгалт хүртэл '+(d===0?'өнөөдөр':d+' өдөр')+' үлдлээ. Үзсэн хичээлээрээ мэдлэгээ баталгаажуулаарай.';
+  $('btnWeekly').disabled = done===0;
+  var hl = $('historyList');
+  if(!testHistory.length) hl.innerHTML = '<div class="empty">Одоогоор тест өгөөгүй байна.</div>';
+  else hl.innerHTML = testHistory.map(function(h){
+    return '<div class="hist-item"><span>'+esc(h.label)+'<br><span class="muted">'+esc(h.date)+'</span></span><b>'+h.score+' / '+h.total+'</b></div>';
+  }).join('');
+}
+function startWeekly(){
+  var words = [];
+  lessonsOf(learnLang).forEach(function(l, idx){ if(completed[learnLang+'-'+idx]) l.words.forEach(function(w){ words.push(w); }); });
+  if(!words.length) return;
+  var qs = buildQuestionsFromWords(words, Math.min(8, words.length));
+  showSub('progress');
+  runQuiz($('quizCard'), '7 хоногийн давталт шалгалт', qs, function(score, total){
+    testHistory.unshift({label:'7 хоногийн давталт шалгалт ('+learnLang.toUpperCase()+')', score:score, total:total, date: todayStr()});
+    renderProgress();
+  });
+}
+
+/* ================= WIDGET ================= */
+function renderWidget(){
+  var y = nowD.getFullYear(), m = nowD.getMonth();
+  var total = expenses.filter(function(e){ var d=new Date(e.date+'T00:00:00'); return d.getFullYear()===y && d.getMonth()===m; }).reduce(function(s,e){ return s+e.amount; }, 0);
+  var td = todayStr();
+  var todaySum = expenses.filter(function(e){ return e.date===td; }).reduce(function(s,e){ return s+e.amount; }, 0);
+  $('wTotal').textContent = fmt(total);
+  $('wToday').textContent = 'Өнөөдөр: ' + fmt(todaySum);
+  var ph = DAILY_PHRASES.en[dayOfYear() % DAILY_PHRASES.en.length];
+  $('wPhrase').textContent = ph[0];
+  $('wPhraseTr').textContent = ph[1];
+  var chart = $('wChart'), html = '', max = 1, sums = [];
+  for(var i=6;i>=0;i--){
+    var d = new Date(); d.setDate(d.getDate()-i);
+    var ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    var s = expenses.filter(function(e){ return e.date===ds; }).reduce(function(a,e){ return a+e.amount; }, 0);
+    sums.push({s:s, day:'SMTWTFS'[d.getDay()]}); if(s>max) max=s;
+  }
+  sums.forEach(function(x){ html += '<div class="col" style="height:'+Math.max(8, Math.round(x.s/max*100))+'%"><span>'+x.day+'</span></div>'; });
+  chart.innerHTML = html;
+}
+
+/* ================= ADD SHORTCUT / INSTALL ================= */
+var deferredInstallPrompt = null;
+function isStandaloneApp(){
+  try {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+      || (window.matchMedia && window.matchMedia('(display-mode: window-controls-overlay)').matches)
+      || window.navigator.standalone === true;
+  } catch(e){ return false; }
+}
+function installPlatform(){
+  var ua = (navigator.userAgent || '').toLowerCase();
+  if (/iphone|ipad|ipod/.test(ua)) return 'ios';
+  if (/android/.test(ua)) return 'android';
+  if (/edg\//.test(ua)) return 'edge';
+  if (/chrome|chromium|crios/.test(ua)) return 'chrome';
+  return 'other';
+}
+function installStepsHtml(){
+  var p = installPlatform();
+  var blocks = {
+    android: '<h4>Android — Chrome</h4><ol><li>Энэ <b>nestly</b> хуудас нээлттэй байх үед хийгээрэй.</li><li>Баруун дээд талын <b>⋮</b> цэсийг дар.</li><li><b>“Нүүр дэлгэц рүү нэмэх”</b> эсвэл <b>“Апп суулгах”</b> гэснийг сонго.</li><li>Нэр нь <b>“nestly v1.0”</b> байгаа эсэхийг шалгаад <b>“Нэмэх” / “Суулгах”</b> дар — дэлгэц дээр ягаан түрийвчтэй <b>nestly</b> дүрс гарна.</li></ol>',
+    ios: '<h4>iPhone / iPad — Safari</h4><ol><li>Энэ <b>nestly</b> хуудас нээлттэй байх үед хийгээрэй.</li><li>Доод талын <b>Хуваалцах</b> товчийг дар (дөрвөлжин дээр дээшээ сумтай дүрс).</li><li><b>“Нүүр дэлгэц рүү нэмэх”</b> (Add to Home Screen) гэснийг сонго.</li><li>Нэр нь <b>“nestly v1.0”</b> байгаа эсэхийг шалга.</li><li>Баруун дээд талын <b>“Нэмэх”</b> дар — дэлгэц дээр ягаан түрийвчтэй <b>nestly</b> дүрс гарна.</li></ol>',
+    edge: '<h4>Компьютер — Edge</h4><ol><li>Баруун дээд талын <b>…</b> цэсийг дар.</li><li><b>Apps → Install this site as an app</b> гэснийг сонгоод <b>Install</b> дар.</li><li>Дүрс Start цэсэнд гарна. Taskbar дээр тавих бол дүрсэн дээр <b>right-click → Pin to taskbar</b> дар.</li></ol>',
+    chrome: '<h4>Компьютер — Chrome</h4><ol><li>Баруун дээд талын <b>⋮</b> цэсийг дар.</li><li><b>Save and share → Create shortcut</b> гэснийг сонго.</li><li><b>“Open as window”</b> гэснийг тэмдэглээд <b>Create</b> дар — desktop дээр shortcut гарна.</li></ol>',
+    other: '<h4>Браузерын цэснээс нэмэх</h4><ol><li>Браузерынхаа цэсийг нээ.</li><li><b>“Нүүр дэлгэц рүү нэмэх”</b>, <b>“Апп суулгах”</b> эсвэл <b>“Shortcut үүсгэх”</b> гэснийг хайж сонго.</li><li>Баталгаажуулбал дэлгэц дээр <b>nestly</b> дүрс гарна.</li></ol>'
+  };
+  var order = [p, 'android', 'ios', 'edge', 'chrome', 'other'];
+  var seen = {}, html = '';
+  order.forEach(function(k){ if(!seen[k] && blocks[k]){ seen[k] = true; html += blocks[k]; } });
+  return html;
+}
+function refreshInstallCard(){
+  var card = $('installCard'); if(!card) return;
+  var standalone = isStandaloneApp();
+  $('installMain').classList.toggle('hidden', standalone);
+  $('installDone').classList.toggle('hidden', !standalone);
+  var hint = $('installHint');
+  if(hint){
+    hint.textContent = deferredInstallPrompt
+      ? '“Дэлгэц рүү нэмэх” товчийг дарахад суулгах цонх шууд гарна.'
+      : 'Шууд суулгах цонх гарахгүй бол “Хэрхэн нэмэх вэ?” дээр дарж, өөрийн төхөөрөмжийн зааврыг дагаарай.';
+  }
+}
+function toggleInstallSteps(forceOpen){
+  var box = $('installSteps'); if(!box) return;
+  if(!box.innerHTML) box.innerHTML = installStepsHtml();
+  var willOpen = (typeof forceOpen === 'boolean') ? forceOpen : box.classList.contains('hidden');
+  box.classList.toggle('hidden', !willOpen);
+  var btn = $('btnInstallHow'); if(btn) btn.textContent = willOpen ? 'Зааврыг хаах' : 'Хэрхэн нэмэх вэ?';
+}
+function installApp(){
+  if(deferredInstallPrompt){
+    var installEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    try {
+      installEvent['prompt']();
+      if(installEvent.userChoice && installEvent.userChoice.then){
+        installEvent.userChoice.then(function(choice){
+          if(choice && choice.outcome === 'accepted'){ refreshInstallCard(); }
+          else { toggleInstallSteps(true); }
+          refreshInstallCard();
+        });
+      }
+    } catch(e){ toggleInstallSteps(true); }
+    refreshInstallCard();
+    return;
+  }
+  toggleInstallSteps(true);
+  var box = $('installSteps'); if(box) box.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function dismissInstall(){ var card = $('installCard'); if(card) card.classList.add('hidden'); }
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  refreshInstallCard();
+});
+window.addEventListener('appinstalled', function(){
+  deferredInstallPrompt = null;
+  var done = $('installDone'); if(done) done.classList.remove('hidden');
+  var main = $('installMain'); if(main) main.classList.add('hidden');
+  refreshInstallCard();
+});
+try {
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  }
+} catch(e){}
+
+/* ================= INIT ================= */
+$('fDate').value = todayStr();
+var _iDateEl = $('iDate'); if(_iDateEl) _iDateEl.value = todayStr();
+(function(){
+  var btns = $('uiLangSwitch').querySelectorAll('button');
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-ui')===uiLang);
+  if(budget > 0) $('fBudget').value = budget;
+})();
+renderExpenses();
+setLearnLang(learnLang || 'en');
+renderProgress();
+refreshInstallCard();
+</script>
+</body>
+</html>

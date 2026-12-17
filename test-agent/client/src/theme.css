@@ -1,0 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #e8ebee;
+  --surface: #f7f9fb;
+  --surface-alt: #dde3e9;
+  --text: #141a21;
+  --dim: #5b6a78;
+  --border: #c3ccd4;
+  --accent: #b57e00;
+  --on-accent: #ffffff;
+  --pass: #0f8a5f;
+  --fail: #c22f2f;
+  --radius: 10px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1216;
+    --surface: #171e26;
+    --surface-alt: #1f2933;
+    --text: #dbe4ee;
+    --dim: #8494a5;
+    --border: #2b3644;
+    --accent: #f5b301;
+    --on-accent: #1a1402;
+    --pass: #34d399;
+    --fail: #f87171;
+  }
+}
+
+/* Phone tap targets: at least 36px tall for standalone controls. */
+@layer base {
+  button, [role="button"], select, summary {
+    min-height: 2.25rem;
+  }
+  input:not([type="checkbox"], [type="radio"]), textarea {
+    min-height: 2.25rem;
+  }
+}

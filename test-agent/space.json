@@ -1,0 +1,8 @@
+{
+  "description": "A test technician's error-code lookup tool for Foxconn test station codes, showing each code's meaning and fix steps.",
+  "entry": "client/dist/index.html",
+  "name": "Test Agent",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "test-agent"
+}
