@@ -98,6 +98,17 @@ input,textarea,select{font:inherit}
 .skill .st{font-size:.8rem;color:var(--muted);font-weight:600}
 .skill.done{border-color:var(--green);background:var(--green-bg)}
 .skill .st.ok{color:var(--green)}
+.skill .open{display:block;margin-top:7px;font-size:.8rem;font-weight:800;color:var(--blue)}
+.skill.on{border-color:var(--blue);background:var(--sky)}
+.skill:active{transform:scale(.985)}
+.skill:focus-visible,.btn:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.backbar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:40;background:var(--bg);
+  padding:10px 0 8px;margin-top:2px;
+}
+.backbar .title{font-weight:900;font-size:1.02rem}
+.backbar .st{font-size:.82rem;color:var(--muted);font-weight:700;margin-left:auto}
 .sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sec-head .em{font-size:1.6rem}
 .sec-head h2{margin:0}
@@ -2541,6 +2552,8 @@ try{if("speechSynthesis" in window){window.speechSynthesis.addEventListener("voi
 
 /* ================= Сесс (нэг удаагийн хичээл/шалгалт/дасгал) ================= */
 var view = "today";           // today | model | practice | vocab | progress
+var openSection = null;       // өнөөдрийн нээлттэй хэсэг: null = хэсгүүдийн жагсаалт
+var modelReviewSection = null; // загвар тестийн хариулт харах нээлттэй хэсэг
 var practiceNonce = 0;
 var practiceSkill = "reading";
 var vocabDeckId = "due";
@@ -2635,6 +2648,53 @@ var SKILLS=[
   {id:"speaking", em:"🗣️", mn:"Ярих", cz:"Mluvení", pts:"40 оноо"}
 ];
 function skillMeta(id){return SKILLS.filter(function(s){return s.id===id;})[0];}
+
+/* Хэсгийн явцын бичвэр (карт дээр харагдана) */
+function skillStatus(sess, sk, exam){
+  var st="", done=false;
+  if(sk.id==="reading"||sk.id==="listening"){
+    var sc=quizScore(sess,sk.id);
+    done = exam? !!sess.submitted[sk.id] : (sc.answered===sc.total&&sc.total>0);
+    st = done? "✓ "+sc.got+"/"+sc.total : sc.answered+"/"+sc.total+" хариулсан";
+  } else if(sk.id==="writing"){
+    done=!!sess.submitted.writing;
+    st = done? "✓ "+writingScore(sess)+"/20"
+      : writingScore(sess)>0? writingScore(sess)+"/20 өөрийн үнэлгээ" : "форм + имэйл";
+  } else {
+    done=!!sess.submitted.speaking;
+    st = done? "✓ "+speakingScore(sess)+"/40"
+      : speakingScore(sess)>0? speakingScore(sess)+"/40 өөрийн үнэлгээ" : "4 даалгавар";
+  }
+  return {st:st, done:done};
+}
+/* 4 хэсгийн карт: дарахад тухайн хэсэг дангаараа нээгдэнэ */
+function skillsGridHtml(sess, exam, act, currentId){
+  return '<div class="skills">'+SKILLS.map(function(sk){
+    var s=skillStatus(sess,sk,exam);
+    return '<button class="skill'+(s.done?" done":"")+(currentId===sk.id?" on":"")+'" data-act="'+act+'" data-id="'+sk.id+'" aria-label="'+sk.mn+' хэсгийг нээх">'
+      +'<span class="em">'+sk.em+'</span><b>'+sk.mn+'</b>'
+      +'<span class="st'+(s.done?" ok":"")+'">'+s.st+'</span>'
+      +'<span class="open">'+(currentId===sk.id?"● Нээлттэй байна":"Нээх ›")+'</span></button>';
+  }).join("")+'</div>';
+}
+function sectionHtml(sess, skill){
+  if(skill==="reading"||skill==="listening")return renderQuizSection(sess,skill);
+  if(skill==="writing")return renderWriting(sess);
+  return renderSpeaking(sess);
+}
+function backBarHtml(sess, skill, exam, closeAct){
+  var meta=skillMeta(skill), s=skillStatus(sess,meta,exam);
+  return '<div class="backbar"><button class="btn ghost" data-act="'+closeAct+'">← Буцах</button>'
+    +'<span class="title">'+meta.em+" "+meta.mn+'</span>'
+    +'<span class="st">'+s.st+'</span></div>';
+}
+function sectionFooterHtml(skill, closeAct, nextAct){
+  var idx=SKILLS.map(function(s){return s.id;}).indexOf(skill);
+  var next=nextAct&&idx>=0&&idx<SKILLS.length-1?SKILLS[idx+1]:null;
+  return '<div class="btnrow"><button class="btn ghost" data-act="'+closeAct+'">← Хэсгүүд рүү буцах</button>'
+    +(next?'<button class="btn" data-act="'+nextAct+'" data-id="'+next.id+'">Дараагийн хэсэг: '+next.mn+' →</button>':"")
+    +'</div>';
+}
 
 /* ================= Ярианы бичлэг (MediaRecorder, хамгаалсан) =================
    Бичлэг зөвхөн энэ нээлтийн санах ойд байна, хадгалагдахгүй. */
@@ -3129,10 +3189,19 @@ function modelView(){
     return h;
   }
   if(sess.stage===5){
-    h+=modelResultHtml(sess)+officialLinkCard();
-    if(sess.showModel.review){
-      h+=renderQuizSection(sess,"reading")+renderWriting(sess)+renderQuizSection(sess,"listening")+renderSpeaking(sess);
+    if(sess.showModel.review&&modelReviewSection){
+      h+=backBarHtml(sess,modelReviewSection,true,"close-review-section")
+        +sectionHtml(sess,modelReviewSection)
+        +sectionFooterHtml(modelReviewSection,"close-review-section","open-review-section");
+      return h;
     }
+    h+=modelResultHtml(sess);
+    if(sess.showModel.review){
+      h+='<div class="card"><h2>Хариулт, тайлбарыг харах</h2>'
+        +'<p class="muted small">Хэсэг дээр дарж нээгээд хариулт, тайлбараа шалга. «← Буцах» товчоор энэ жагсаалт руу буцна.</p></div>'
+        +skillsGridHtml(sess,true,"open-review-section",null);
+    }
+    h+=officialLinkCard();
     return h;
   }
   var stage=MODEL_STAGES[sess.stage-1], meta=skillMeta(stage.id);
@@ -3172,22 +3241,31 @@ function todayView(){
   var seed=todayKey()+"-c"+ci.cycle;
   var sess=getSession("today",seed,isExam?"exam":"lesson");
   var doneToday=S.done[todayKey()]||{};
+  /* Нээлттэй хэсэг: зөвхөн тэр хэсгийг харуулна, буцах товчоор жагсаалт руу */
+  if(openSection){
+    return heroHtml()
+      +backBarHtml(sess,openSection,isExam,"close-section")
+      +sectionHtml(sess,openSection)
+      +sectionFooterHtml(openSection,"close-section","open-section");
+  }
   var h=heroHtml()+modelEntryCard()+examCountdownCard()+installCard();
-  // skill overview
-  h+='<div class="skills">'+SKILLS.map(function(sk){
-    var st="", done=false;
-    if(sk.id==="reading"||sk.id==="listening"){
-      var sc=quizScore(sess,sk.id);
-      done = isExam? !!sess.submitted[sk.id] : (sc.answered===sc.total&&sc.total>0);
-      st = done? "✓ "+sc.got+"/"+sc.total : sc.answered+"/"+sc.total+" хариулсан";
-    } else if(sk.id==="writing"){
-      done=!!sess.submitted.writing; st=done?"✓ "+writingScore(sess)+"/20":"форм + имэйл";
-    } else {
-      done=!!sess.submitted.speaking; st=done?"✓ "+speakingScore(sess)+"/40":"4 даалгавар";
-    }
-    return '<button class="skill'+(done?" done":"")+'" data-act="goto" data-id="sec-'+sk.id+'">'
-      +'<span class="em">'+sk.em+'</span><b>'+sk.mn+'</b><span class="st'+(done?" ok":"")+'">'+st+'</span></button>';
-  }).join("")+'</div>';
+  if(isExam){
+    h+='<div class="card"><h2>🎓 Бүрэн шалгалт</h2><p class="muted small">Жинхэнэ шалгалт шиг: унших 25 + сонсох 25 + бичих 20 = 70 оноо (тэнцэх 42), ярих 40 оноо (тэнцэх 24). Хэсэг дээр дарж нээгээд ажилла, дуусгаад «шалгах» товчийг дар. «← Буцах» товчоор энэ жагсаалт руу буцна. Өнөөдрийн дасгалууд санамсаргүй сонгогдсон.</p></div>';
+  } else {
+    h+='<div class="card"><h2>📚 Өнөөдрийн хичээл</h2><p class="muted small">4 хэсгээр бүгдээр нь дасгал хийнэ: унших 2 даалгавар, сонсох 2 даалгавар, бичих (форм+имэйл), ярих (4 даалгавар). Хэсэг дээр дарж нээгээд ажилла, «← Буцах» товчоор энэ жагсаалт руу буцна. Дасгалууд өдөр бүр санамсаргүй өөрчлөгдөнө. Хариулт бүрд кирилл тайлбар гарна.</p></div>';
+  }
+  /* Хэсгүүдийн жагсаалт: дарахад хэсэг дангаараа нээгдэнэ */
+  h+=skillsGridHtml(sess,isExam,"open-section",null);
+  if(isExam){
+    h+='<div class="card"><h2>Шалгалтыг дуусгах</h2>'
+      +'<p class="muted small">4 хэсгийг бүгдийг нь дуусгаж, бичих, ярих хэсгийн өөрийн үнэлгээгээ өгсний дараа доорх товчийг дарж дүнгээ хадгал.</p>'
+      +'<div class="btnrow"><button class="btn green" data-act="finish-exam" data-sess="today">🎓 Дүнг гаргаж хадгалах</button></div></div>';
+    if(sess.examSaved) h+=examResultHtml(sess);
+  } else {
+    h+='<div class="card"><h2>Өнөөдрийн хичээлийг дуусгах</h2>'
+      +'<p class="muted small">4 хэсгийг бүгдийг нь хийсний дараа тэмдэглэ. Маргааш шинэ сэдэв, шинэ санамсаргүй дасгалууд гарна.</p>'
+      +'<div class="btnrow"><button class="btn green" data-act="finish-lesson" data-sess="today" '+(doneToday.lesson?"disabled":"")+'>'+(doneToday.lesson?"✓ Өнөөдрийн хичээл дууссан":"✓ Хичээл дууслаа гэж тэмдэглэх")+'</button></div></div>';
+  }
   if(!isExam&&day.deck){
     var deck=VOCAB_DECKS.filter(function(d){return d.id===day.deck;})[0];
     h+='<div class="card"><h2>🔤 Өнөөдрийн сэдвийн үгс: '+esc(deck.nameMn)+' ('+esc(deck.nameCz)+')</h2>'
@@ -3200,41 +3278,17 @@ function todayView(){
             +'<button class="speakbtn" data-act="speak" data-text="'+esc(w.cz)+'">🔊</button></div>';
         }).join("")+'</div></div>';
   }
-  if(isExam){
-    h+='<div class="card"><h2>🎓 Бүрэн шалгалт</h2><p class="muted small">Жинхэнэ шалгалт шиг: унших 25 + сонсох 25 + бичих 20 = 70 оноо (тэнцэх 42), ярих 40 оноо (тэнцэх 24). Хэсэг бүрийг дуусгаад «шалгах» товчийг дар. Өнөөдрийн дасгалууд санамсаргүй сонгогдсон.</p></div>';
-  } else {
-    h+='<div class="card"><h2>📚 Өнөөдрийн хичээл</h2><p class="muted small">4 хэсгээр бүгдээр нь дасгал хийнэ: унших 2 даалгавар, сонсох 2 даалгавар, бичих (форм+имэйл), ярих (4 даалгавар). Дасгалууд өдөр бүр санамсаргүй өөрчлөгдөнө. Хариулт бүрд кирилл тайлбар гарна.</p></div>';
-  }
-  h+=renderQuizSection(sess,"reading");
-  h+=renderQuizSection(sess,"listening");
-  h+=renderWriting(sess);
-  h+=renderSpeaking(sess);
-  if(isExam){
-    var allDone=sess.submitted.reading&&sess.submitted.listening&&sess.submitted.writing&&sess.submitted.speaking;
-    h+='<div class="card"><h2>Шалгалтыг дуусгах</h2>'
-      +'<p class="muted small">Бичих, ярих хэсгийн өөрийн үнэлгээгээ өгсний дараа доорх товчийг дарж дүнгээ хадгал.</p>'
-      +'<div class="btnrow"><button class="btn green" data-act="finish-exam" data-sess="today">🎓 Дүнг гаргаж хадгалах</button></div></div>';
-    if(sess.examSaved) h+=examResultHtml(sess);
-  } else {
-    h+='<div class="card"><h2>Өнөөдрийн хичээлийг дуусгах</h2>'
-      +'<p class="muted small">4 хэсгийг бүгдийг нь хийсний дараа тэмдэглэ. Маргааш шинэ сэдэв, шинэ санамсаргүй дасгалууд гарна.</p>'
-      +'<div class="btnrow"><button class="btn green" data-act="finish-lesson" data-sess="today" '+(doneToday.lesson?"disabled":"")+'>'+(doneToday.lesson?"✓ Өнөөдрийн хичээл дууссан":"✓ Хичээл дууслаа гэж тэмдэглэх")+'</button></div></div>';
-  }
   return h;
 }
 function practiceView(){
   var seed="practice-"+todayKey()+"-"+practiceNonce;
   var sess=getSession("practice",seed,"practice");
   var h='<div class="hero"><div class="date">Нэмэлт дадлага</div><h1>🎲 Санамсаргүй дасгал</h1>'
-    +'<div class="sub">Хэсгээ сонгоод дасгал хий. «Шинэ дасгал» дарах бүрд өөр даалгаврууд гарна.</div></div>'
+    +'<div class="sub">Хэсэг дээр дарж нээгээд дасгал хий — нэг удаад зөвхөн нэг хэсэг харагдана. «Шинэ дасгал» дарах бүрд өөр даалгаврууд гарна.</div></div>'
     +installCard()
-    +'<div class="chips">'+SKILLS.map(function(sk){
-        return '<button class="chip'+(practiceSkill===sk.id?" on":"")+'" data-act="practice-skill" data-id="'+sk.id+'">'+sk.em+" "+sk.mn+'</button>';
-      }).join("")
-    +'<button class="chip" data-act="reshuffle">🎲 Шинэ дасгал</button></div>';
-  if(practiceSkill==="reading"||practiceSkill==="listening") h+=renderQuizSection(sess,practiceSkill);
-  else if(practiceSkill==="writing") h+=renderWriting(sess);
-  else h+=renderSpeaking(sess);
+    +skillsGridHtml(sess,false,"practice-skill",practiceSkill)
+    +'<div class="btnrow"><button class="btn ghost" data-act="reshuffle">🎲 Шинэ дасгал</button></div>';
+  h+=sectionHtml(sess,practiceSkill);
   return h;
 }
 function vocabView(){
@@ -3391,11 +3445,11 @@ document.addEventListener("click",function(e){
   var act=btn.getAttribute("data-act");
   var sessKey=btn.getAttribute("data-sess");
   var sess=sessKey?sessions[sessKey]:null;
-  if(act==="tab"){view=btn.getAttribute("data-id");render();window.scrollTo(0,0);}
-  else if(act==="goto"){
-    var el=document.getElementById(btn.getAttribute("data-id"));
-    if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
-  }
+  if(act==="tab"){view=btn.getAttribute("data-id");openSection=null;modelReviewSection=null;render();window.scrollTo(0,0);}
+  else if(act==="open-section"){openSection=btn.getAttribute("data-id");render();window.scrollTo(0,0);}
+  else if(act==="close-section"){openSection=null;render();window.scrollTo(0,0);}
+  else if(act==="open-review-section"){modelReviewSection=btn.getAttribute("data-id");render();window.scrollTo(0,0);}
+  else if(act==="close-review-section"){modelReviewSection=null;render();window.scrollTo(0,0);}
   else if(act==="dismiss-install"){S.installDismissed=true;save();render();}
   else if(act==="install"){
     if(deferredInstall){deferredInstall['prompt']();deferredInstall.userChoice.then(function(){deferredInstall=null;render();});}
@@ -3431,7 +3485,9 @@ document.addEventListener("click",function(e){
   }
   else if(act==="model"&&sess){
     var what=btn.getAttribute("data-what");
-    sess.showModel[what]=!sess.showModel[what];render();
+    sess.showModel[what]=!sess.showModel[what];
+    if(what==="review"&&!sess.showModel.review)modelReviewSection=null;
+    render();
   }
   else if(act==="hint"&&sess){
     var id=btn.getAttribute("data-id");
@@ -3488,14 +3544,18 @@ document.addEventListener("click",function(e){
     }
     try{if("speechSynthesis" in window)window.speechSynthesis.cancel();}catch(e){}
     if(rec.recorder)stopRecording();
-    delete sessions.model;
+    delete sessions.model;modelReviewSection=null;
     view="model";render();window.scrollTo(0,0);
     toast("Загвар тест шинээр эхлэхэд бэлэн.");
   }
   else if(act==="rec-start"){startRecording(sessKey);}
   else if(act==="rec-stop"){stopRecording();}
   else if(act==="rec-delete"){deleteRecording();}
-  else if(act==="practice-skill"){practiceSkill=btn.getAttribute("data-id");render();}
+  else if(act==="practice-skill"){
+    practiceSkill=btn.getAttribute("data-id");render();
+    var secEl=document.getElementById("sec-"+practiceSkill);
+    if(secEl)secEl.scrollIntoView({behavior:"smooth",block:"start"});
+  }
   else if(act==="reshuffle"){
     practiceNonce++;
     delete sessions.practice;
@@ -3518,11 +3578,15 @@ document.addEventListener("click",function(e){
   else if(act==="finish-lesson"&&sess){
     var r=quizScore(sess,"reading"), l=quizScore(sess,"listening");
     var missing=[];
-    if(r.answered<r.total)missing.push("унших");
-    if(l.answered<l.total)missing.push("сонсох");
-    if(sess.writing.form.some(function(t){return wordCount(t)<3;})||wordCount(sess.writing.email)<20)missing.push("бичих");
-    if(speakingScore(sess)===0)missing.push("ярих (өөрийн үнэлгээ)");
-    if(missing.length){toast("Эхлээд дуусга: "+missing.join(", "));return;}
+    if(r.answered<r.total)missing.push(["reading","унших"]);
+    if(l.answered<l.total)missing.push(["listening","сонсох"]);
+    if(sess.writing.form.some(function(t){return wordCount(t)<3;})||wordCount(sess.writing.email)<20)missing.push(["writing","бичих"]);
+    if(speakingScore(sess)===0)missing.push(["speaking","ярих (өөрийн үнэлгээ)"]);
+    if(missing.length){
+      openSection=missing[0][0];render();window.scrollTo(0,0);
+      toast("Эхлээд дуусга: "+missing.map(function(m){return m[1];}).join(", "));
+      return;
+    }
     sess.submitted.writing=true;sess.submitted.speaking=true;
     S.done[todayKey()]={lesson:true,reading:r.got+"/"+r.total,listening:l.got+"/"+l.total,writing:writingScore(sess),speaking:speakingScore(sess)};
     save();render();
@@ -3531,10 +3595,11 @@ document.addEventListener("click",function(e){
   }
   else if(act==="finish-exam"&&sess){
     if(!sess.submitted.reading||!sess.submitted.listening){
+      openSection=!sess.submitted.reading?"reading":"listening";render();window.scrollTo(0,0);
       toast("Эхлээд унших, сонсох хэсгийг «шалгах» товчоор дуусга.");return;
     }
-    if(writingScore(sess)===0){toast("Бичих хэсгийн өөрийн үнэлгээг өг.");return;}
-    if(speakingScore(sess)===0){toast("Ярих хэсгийн өөрийн үнэлгээг өг.");return;}
+    if(writingScore(sess)===0){openSection="writing";render();window.scrollTo(0,0);toast("Бичих хэсгийн өөрийн үнэлгээг өг.");return;}
+    if(speakingScore(sess)===0){openSection="speaking";render();window.scrollTo(0,0);toast("Ярих хэсгийн өөрийн үнэлгээг өг.");return;}
     sess.submitted.writing=true;sess.submitted.speaking=true;sess.examSaved=true;
     var ci=cycleInfo();
     var rec={
@@ -3553,7 +3618,7 @@ document.addEventListener("click",function(e){
   else if(act==="clear-exam-date"){S.examDate="";save();render();toast("Шалгалтын өдөр арилгагдлаа.");}
   else if(act==="restart-plan"){
     S.planStart=todayKey();save();
-    delete sessions.today;render();
+    delete sessions.today;openSection=null;render();
     toast("Өнөөдөр 1-р өдөр боллоо. 6 дахь өдөр шалгалт.");
   }
   else if(act==="export"){
@@ -3571,7 +3636,7 @@ document.addEventListener("click",function(e){
   }
   else if(act==="reset-all"){
     if(btn.getAttribute("data-armed")==="1"){
-      S=defaultState();save();sessions={};vocabQueue=null;vocabQueueDeck=null;
+      S=defaultState();save();sessions={};vocabQueue=null;vocabQueueDeck=null;openSection=null;modelReviewSection=null;
       if(rec.url){try{URL.revokeObjectURL(rec.url);}catch(e){}rec.url=null;}
       render();
       toast("Бүх явц устгагдлаа. Өнөөдөр 1-р өдөр.");
@@ -3617,7 +3682,7 @@ document.addEventListener("change",function(e){
       if(!st||!st.planStart)throw new Error("bad");
       S=Object.assign(defaultState(),st);
       normalizeState();vocabQueue=null;vocabQueueDeck=null;
-      save();sessions={};render();
+      save();sessions={};openSection=null;modelReviewSection=null;render();
       toast("✓ Нөөцөөс сэргээгдлээ.");
     }catch(err){toast("Файл буруу байна. a2-noots файл сонго.");}
   };
