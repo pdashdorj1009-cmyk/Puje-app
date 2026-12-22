@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Анхлан хэл сурах</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<script>
+window.__bootTimer=setTimeout(function(){
+  if(!window.__ankhlanBooted){
+    var b=document.getElementById('boot');
+    if(b){b.innerHTML='<div class="boot-box"><p><b>Апп ачаалагдаж чадсангүй.</b></p><p>Интернетээ шалгаад дахин оролдоно уу.</p><button class="btn primary" onclick="location.reload()">Дахин ачаалах</button></div>';}
+  }
+},6000);
+</script>
+<style>
+:root{
+  --bg:#eaf2f4; --surface:#ffffff; --surface2:#f2f8f9; --ink:#12262e; --muted:#5a7280;
+  --line:#d7e5e9; --teal:#0b7a86; --teal-dark:#075e68; --teal-soft:#dff2f3;
+  --coral:#e4572e; --coral-soft:#fde9e2; --amber:#f2b33d; --amber-soft:#fdf0d5;
+  --green:#1d9d63; --green-soft:#dcf4e7; --red:#d64545; --red-soft:#fbe3e3;
+  --shadow:0 10px 28px rgba(10,50,60,.10); --radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1a20;--surface:#16262e;--surface2:#1b303a;--ink:#edf6f8;--muted:#9db6c0;
+  --line:#2a424e;--teal:#2bb3c0;--teal-dark:#7fd6de;--teal-soft:#173a40;
+  --coral:#ff8a5f;--coral-soft:#3d271e;--amber:#f2b33d;--amber-soft:#3a3018;
+  --green:#3ecf8a;--green-soft:#17382a;--red:#ff7b7b;--red-soft:#3d2020;
+  --shadow:0 10px 28px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font:inherit;cursor:pointer;color:inherit}
+button,[role="button"],select,input,textarea{min-height:44px}
+.wrap{max-width:900px;margin:0 auto;padding:18px 16px 48px}
+#boot{min-height:60vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.boot-box{text-align:center;color:var(--muted)}
+.spinner{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;
+  border:5px solid var(--line);border-top-color:var(--teal);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation:none}*{transition:none!important}}
+.view{display:none}
+.view.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1{font-size:1.65rem;line-height:1.2;margin:6px 0 8px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.25rem;margin:0 0 6px;font-weight:800}
+h3{font-size:1.02rem;margin:0 0 6px;font-weight:800}
+p{line-height:1.55}
+.lead{color:var(--muted);margin:0 0 16px}
+.warn{display:none;background:var(--amber-soft);border:1px solid var(--amber);
+  border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:.92rem;line-height:1.5}
+.warn.show{display:block}
+.hero{background:linear-gradient(135deg,var(--teal-dark),var(--teal) 60%,#1299a8);
+  color:#fff;border-radius:24px;padding:22px;box-shadow:var(--shadow);margin-bottom:16px;position:relative;overflow:hidden}
+@media (prefers-color-scheme:dark){.hero{background:linear-gradient(135deg,#0a3d45,#0b6b76 60%,#0e7f8c)}}
+.hero::after{content:"Aa · Čč";position:absolute;right:10px;bottom:-18px;font-size:5.2rem;font-weight:800;opacity:.14;pointer-events:none}
+.hero .kicker{font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.hero h1{color:#fff;margin:6px 0 6px;max-width:88%}
+.hero p{margin:0 0 16px;opacity:.94;max-width:88%}
+.hero .btn{background:#fff;color:#075e68;border:none}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.stat{flex:1 1 100px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat b{font-size:1.45rem;display:block;line-height:1.1}
+.stat span{color:var(--muted);font-size:.85rem;font-weight:700}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--green));border-radius:99px;transition:width .4s ease}
+.progress-note{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:10px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 16px;text-align:left;width:100%;box-shadow:0 2px 10px rgba(10,50,60,.05);
+  display:flex;flex-direction:column;gap:6px;min-height:128px;transition:transform .12s ease,border-color .12s ease}
+.card:hover{border-color:var(--teal)}
+.card:active{transform:scale(.985)}
+.card .ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+.card .ic svg{width:23px;height:23px}
+.ic.teal{background:var(--teal-soft);color:var(--teal)}
+.ic.coral{background:var(--coral-soft);color:var(--coral)}
+.ic.amber{background:var(--amber-soft);color:#b97e10}
+.ic.green{background:var(--green-soft);color:var(--green)}
+.card b{font-size:1.02rem;line-height:1.3}
+.card span{color:var(--muted);font-size:.88rem;line-height:1.45}
+.back{background:none;border:none;color:var(--teal);font-weight:800;padding:10px 4px;margin:0 0 6px;font-size:1rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;
+  padding:12px 20px;font-weight:800;border:1px solid var(--line);background:var(--surface);font-size:1rem}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.coral{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.daylist{display:flex;flex-direction:column;gap:10px}
+.dayrow{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;padding:13px 15px;width:100%;text-align:left}
+.dayrow:active{transform:scale(.99)}
+.daynum{flex:0 0 46px;height:46px;border-radius:14px;background:var(--teal-soft);color:var(--teal);
+  font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.dayrow.done .daynum{background:var(--green-soft);color:var(--green)}
+.dayrow .dt{flex:1;min-width:0}
+.dayrow .dt b{display:block}
+.dayrow .dt span{color:var(--muted);font-size:.87rem}
+.dayrow .chk{color:var(--green);font-weight:800;font-size:1.2rem}
+.steps{display:flex;gap:8px;margin:0 0 16px}
+.step{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:12px;
+  padding:10px 6px;font-weight:800;font-size:.92rem;color:var(--muted)}
+.step.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.word{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 15px;margin-bottom:10px}
+.word .mn{font-size:1.08rem;font-weight:800;margin-bottom:8px}
+.langline{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed var(--line)}
+.langline:first-of-type{border-top:none}
+.tag{flex:0 0 44px;font-size:.72rem;font-weight:800;letter-spacing:.05em;text-align:center;
+  border-radius:8px;padding:4px 0}
+.tag.cz{background:var(--coral-soft);color:var(--coral)}
+.tag.en{background:var(--teal-soft);color:var(--teal)}
+.langline .txt{flex:1;font-size:1.05rem;font-weight:700;overflow-wrap:anywhere}
+.listen{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:var(--surface2);display:flex;align-items:center;justify-content:center}
+.listen svg{width:20px;height:20px;color:var(--teal)}
+.star{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:var(--surface2);font-size:1.15rem;color:var(--muted)}
+.star.on{color:#b97e10;background:var(--amber-soft);border-color:var(--amber)}
+.sent{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 15px;margin-bottom:10px}
+.sent .mn{color:var(--muted);margin-top:8px;line-height:1.5}
+.opt{display:block;width:100%;text-align:left;background:var(--surface);border:2px solid var(--line);
+  border-radius:14px;padding:14px 16px;margin-bottom:10px;font-weight:700;font-size:1.02rem}
+.opt.right{border-color:var(--green);background:var(--green-soft)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.opt:disabled{opacity:.85;cursor:default}
+.feedback{border-radius:14px;padding:13px 15px;margin:4px 0 12px;font-weight:700;line-height:1.5;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--green-soft);color:var(--green)}
+.feedback.no{background:var(--red-soft);color:var(--red)}
+.qmeta{color:var(--muted);font-weight:700;margin-bottom:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:9px 16px;font-weight:800;color:var(--muted)}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.phrase{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 15px;margin-bottom:10px}
+.phrase .cz{font-size:1.08rem;font-weight:800;line-height:1.45}
+.phrase .mn{color:var(--muted);margin-top:4px;line-height:1.5}
+.phrase .row{display:flex;align-items:flex-start;gap:12px}
+.phrase .row>div{flex:1;min-width:0}
+.tiles{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.tile{border:2px solid var(--teal);color:var(--teal);background:var(--surface);
+  border-radius:12px;padding:11px 16px;font-weight:800;font-size:1.02rem}
+.tile.used{opacity:.25;pointer-events:none}
+.answerline{min-height:58px;border:2px dashed var(--line);border-radius:14px;padding:10px;
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface2)}
+.answerline .tile{border-color:var(--amber);color:inherit;background:var(--amber-soft)}
+.answerline .hint{color:var(--muted);font-size:.92rem;padding:4px 6px}
+.flash{background:linear-gradient(150deg,var(--surface),var(--surface2));border:1px solid var(--line);
+  border-radius:22px;padding:34px 20px;text-align:center;min-height:230px;width:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.flash .big{font-size:1.9rem;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.flash .sub{color:var(--muted);font-weight:700}
+.flash .mn{font-size:1.3rem;font-weight:800;color:var(--teal)}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;
+  background:var(--surface2);color:var(--ink);font:inherit;font-size:.85rem;min-height:90px}
+input[type=file]{width:100%;padding:10px 0}
+.small{font-size:.9rem;color:var(--muted);line-height:1.55}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);
+  padding:13px 20px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;
+  transition:opacity .2s ease,transform .2s ease;max-width:92vw;text-align:center;z-index:50;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.result-big{font-size:2.6rem;font-weight:800;text-align:center;margin:8px 0}
+.center{text-align:center}
+footer{color:var(--muted);font-size:.88rem;text-align:center;margin-top:26px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="boot"><div class="boot-box"><div class="spinner"></div><p><b>Ачааллаж байна…</b></p></div></div>
+
+<div class="wrap" id="app" hidden>
+  <div class="warn" id="storageWarn">⚠ Энэ төхөөрөмж/хөтөч дээр явц хадгалагдахгүй байна (хадгалах сан хаагдсан). Хичээлээ хийж болно, гэхдээ хуудсыг хаавал явц арилна. Боломжтой бол өөр хөтөчөөр нээгээрэй.</div>
+
+  <!-- HOME -->
+  <section class="view" id="view-home">
+    <div class="hero">
+      <div class="kicker">Чех + Англи · Анхлан</div>
+      <h1 id="heroTitle">Сайн уу! Өнөөдөр 10 минут сурцгаая</h1>
+      <p id="heroText">Өдөр бүр 10 шинэ үг, 5 өгүүлбэр, жижиг тест. 30 хоногт ажил, дэлгүүр, автобус, эмч дээр хэрэгтэй үндсэн хэлтэй болно.</p>
+      <button class="btn" id="todayBtn">Өнөөдрийн хичээл эхлэх →</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statStreak">0</b><span>өдөр дараалан 🔥</span></div>
+      <div class="stat"><b id="statDone">0 / 30</b><span>дууссан өдөр</span></div>
+      <div class="stat"><b id="statWords">0</b><span>үзсэн үг</span></div>
+    </div>
+    <div class="bar"><i id="homeBar" style="width:0%"></i></div>
+    <p class="progress-note" id="homeProgressNote"></p>
+    <div class="grid">
+      <button class="card" data-open="plan">
+        <span class="ic teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span>
+        <b>30 өдрийн төлөвлөгөө</b><span>Өдөр бүрийн сэдэв, хичээлүүд</span>
+      </button>
+      <button class="card" data-open="work">
+        <span class="ic coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span>
+        <b>Ажил дээр чехээр</b><span>Үйлдвэрт хэрэгтэй өгүүлбэр, сонсох товчтой</span>
+      </button>
+      <button class="card" data-open="builder">
+        <span class="ic amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>
+        <b>Өгүүлбэр бүтээх</b><span>Үгсийг зөв дарааллаар дарж өгүүлбэр болго</span>
+      </button>
+      <button class="card" data-open="review">
+        <span class="ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></span>
+        <b>Давтах үгс</b><span>Хэцүү гэж тэмдэглэсэн үгсээ карт болгон давт</span>
+      </button>
+      <button class="card" data-open="progress">
+        <span class="ic teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
+        <b>Явц ба нөөц</b><span>Ахиц, нөөц татах, сэргээх, дэлгэцэнд нэмэх</span>
+      </button>
+      <button class="card" id="randomCard">
+        <span class="ic coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span>
+        <b>Өнөөдрийн үг</b><span id="randomWord">Дарж нэг үг сураарай</span>
+      </button>
+    </div>
+    <footer>Өдөр бүр бага багаар — 10 минут ч хангалттай.<br>Явц чинь энэ төхөөрөмж дээр хадгалагдана.</footer>
+  </section>
+
+  <!-- PLAN -->
+  <section class="view" id="view-plan">
+    <button class="back" data-back>← Буцах</button>
+    <h2>30 өдрийн төлөвлөгөө</h2>
+    <p class="lead">Дарааллаар нь хийх нь хамгийн сайн. Өдөр бүр: 10 үг → 5 өгүүлбэр → 5 асуулттай тест.</p>
+    <div class="daylist" id="dayList"></div>
+  </section>
+
+  <!-- LESSON -->
+  <section class="view" id="view-lesson">
+    <button class="back" data-back>← Буцах</button>
+    <div id="lessonHead"></div>
+    <div class="steps">
+      <button class="step" data-step="words">1. Үгс</button>
+      <button class="step" data-step="sent">2. Өгүүлбэр</button>
+      <button class="step" data-step="quiz">3. Тест</button>
+    </div>
+    <div id="lessonBody"></div>
+  </section>
+
+  <!-- WORK -->
+  <section class="view" id="view-work">
+    <button class="back" data-back>← Буцах</button>
+    <h2>Ажил дээр чехээр</h2>
+    <p class="lead">Өгүүлбэрийн хажуу дахь чанга яригчийн товчийг дарж сонсоод, дагаж хэлээрэй.</p>
+    <div class="chips" id="workChips">
+      <button class="chip on" data-cat="all">Бүгд</button>
+      <button class="chip" data-cat="start">Эхлэх, асуух</button>
+      <button class="chip" data-cat="problem">Асуудал</button>
+      <button class="chip" data-cat="safety">Аюулгүй байдал</button>
+    </div>
+    <div id="workList"></div>
+  </section>
+
+  <!-- BUILDER -->
+  <section class="view" id="view-builder">
+    <button class="back" data-back>← Буцах</button>
+    <h2>Өгүүлбэр бүтээх</h2>
+    <p class="lead">Монгол өгүүлбэрийг хараад, үгсийг зөв дарааллаар дарна уу.</p>
+    <div class="chips">
+      <button class="chip on" id="buildEn">Англи</button>
+      <button class="chip" id="buildCz">Чех</button>
+    </div>
+    <div id="builderBody"></div>
+  </section>
+
+  <!-- REVIEW -->
+  <section class="view" id="view-review">
+    <button class="back" data-back>← Буцах</button>
+    <h2>Давтах үгс</h2>
+    <p class="lead" id="reviewLead">Карт дээр дарвал орчуулга гарна.</p>
+    <div id="reviewBody"></div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="view" id="view-progress">
+    <button class="back" data-back>← Буцах</button>
+    <h2>Явц ба нөөц</h2>
+    <p class="lead">Ахицаа харж, нөөцөө татаж хадгалаарай. Утас солихдоо нөөцөөрөө сэргээнэ.</p>
+    <div id="progressBody"></div>
+    <div class="panel">
+      <h3>Нөөц татах</h3>
+      <p class="small">Явцынхаа файлыг татаж, аюулгүй газар хадгалаарай.</p>
+      <div class="btnrow">
+        <button class="btn primary" id="backupBtn">Нөөц файл татах</button>
+        <button class="btn" id="copyBackupBtn">Текстээр хуулах</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Нөөц сэргээх</h3>
+      <p class="small">Өмнө татсан файлаа сонгох, эсвэл хуулсан текстээ доор буулгаарай.</p>
+      <input type="file" id="restoreFile" accept=".json,application/json,text/plain">
+      <textarea id="restoreText" placeholder="Нөөц текстээ энд буулгана уу…"></textarea>
+      <div class="btnrow"><button class="btn primary" id="restoreBtn">Сэргээх</button></div>
+    </div>
+    <div class="panel">
+      <h3>Утасны дэлгэцэнд нэмэх</h3>
+      <p class="small"><b>Android (Chrome):</b> баруун дээд ⋮ цэс → «Install app» эсвэл «Add to Home screen».<br>
+      <b>iPhone (Safari):</b> «Share» товч → «Add to Home Screen».<br>
+      Тэгвэл апп шиг нэг дарж нээгдэнэ.</p>
+    </div>
+    <div class="panel">
+      <h3>Эхнээс нь эхлэх</h3>
+      <p class="small">Бүх явцыг устгана. Энэ үйлдлийг буцаах боломжгүй тул эхлээд нөөц татаарай.</p>
+      <div class="btnrow"><button class="btn" id="resetBtn">Явцыг устгах</button></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ---------- Curriculum: 30 days. w=[чех, англи, монгол], s=[чех, англи, монгол] ---------- */
+var DAYS=[
+{d:1,t:"Мэндчилгээ",g:"Хүнтэй мэндэлж, баярлаж, уучлал гуйж сурах",w:[["dobrý den","hello","сайн байна уу"],["ahoj","hi","сайн уу"],["děkuji","thank you","баярлалаа"],["prosím","please","гуйя"],["ano","yes","тийм"],["ne","no","үгүй"],["na shledanou","goodbye","баяртай"],["promiňte","excuse me","уучлаарай"],["dobře","well, good","сайн"],["špatně","badly","муу"]],s:[["Dobrý den, jak se máte?","Hello, how are you?","Сайн байна уу, та сайн уу?"],["Mám se dobře, děkuji.","I am fine, thank you.","Би сайн байна, баярлалаа."],["Promiňte, nerozumím.","Sorry, I do not understand.","Уучлаарай, би ойлгохгүй байна."],["Mluvíte anglicky?","Do you speak English?","Та англиар ярьдаг уу?"],["Na shledanou, hezký den!","Goodbye, have a nice day!","Баяртай, сайхан өдөр өнгөрүүлээрэй!"]]},
+{d:2,t:"Танилцах",g:"Нэр, хаанаас ирсэн, хаана ажилладгаа хэлэх",w:[["jmenuji se","my name is","намайг … гэдэг"],["jsem","I am","би бол"],["Mongolsko","Mongolia","Монгол"],["město","city","хот"],["práce","work","ажил"],["učím se","I am learning","би сурч байна"],["česky","in Czech","чех хэлээр"],["anglicky","in English","англи хэлээр"],["těší mě","nice to meet you","танилцсандаа баяртай байна"],["bydlím","I live","би амьдардаг"]],s:[["Jmenuji se Puje.","My name is Puje.","Намайг Пүүжээ гэдэг. (нэрээ хэлээрэй)"],["Jsem z Mongolska.","I am from Mongolia.","Би Монголоос ирсэн."],["Bydlím v Kutné Hoře.","I live in Kutná Hora.","Би Кутна Хорад амьдардаг."],["Pracuji ve Foxconnu.","I work at Foxconn.","Би Foxconn-д ажилладаг."],["Učím se česky a anglicky.","I am learning Czech and English.","Би чех, англи хэл сурч байна."]]},
+{d:3,t:"Тоо 1–10",g:"Арав хүртэл тоолох — ажил, дэлгүүрт өдөр бүр хэрэгтэй",w:[["jeden","one","нэг"],["dva","two","хоёр"],["tři","three","гурав"],["čtyři","four","дөрөв"],["pět","five","тав"],["šest","six","зургаа"],["sedm","seven","долоо"],["osm","eight","найм"],["devět","nine","ес"],["deset","ten","арав"]],s:[["Kolik to stojí?","How much is it?","Энэ хэд вэ?"],["Potřebuji pět kusů.","I need five pieces.","Надад таван ширхэг хэрэгтэй."],["Je to číslo deset.","It is number ten.","Энэ арав дугаар."],["Mám tři kabely.","I have three cables.","Надад гурван кабель байна."],["Počítám do deseti.","I count to ten.","Би арав хүртэл тоолдог."]]},
+{d:4,t:"Мөнгө ба үнэ",g:"Үнэ асуух, картаар төлөх, хямдрал асуух",w:[["koruna","koruna (crown)","крон"],["cena","price","үнэ"],["levný","cheap","хямд"],["drahý","expensive","үнэтэй"],["hotovost","cash","бэлэн мөнгө"],["karta","card","карт"],["účet","bill, receipt","тооцоо, баримт"],["sleva","discount","хямдрал"],["sto","one hundred","зуу"],["tisíc","one thousand","мянга"]],s:[["Kolik stojí tento kabel?","How much is this cable?","Энэ кабель хэд вэ?"],["Platím kartou.","I pay by card.","Би картаар төлнө."],["To je moc drahé.","That is too expensive.","Энэ хэт үнэтэй байна."],["Máte slevu?","Do you have a discount?","Хямдрал байна уу?"],["Prosím účet.","The bill, please.","Тооцоогоо өгнө үү."]]},
+{d:5,t:"Өдөр ба цаг",g:"Ээлж, цаг, өнөөдөр/маргааш гэж хэлэх",w:[["dnes","today","өнөөдөр"],["zítra","tomorrow","маргааш"],["včera","yesterday","өчигдөр"],["ráno","morning","өглөө"],["večer","evening","орой"],["noc","night","шөнө"],["hodina","hour","цаг (хугацаа)"],["minuta","minute","минут"],["týden","week","долоо хоног"],["směna","shift","ээлж"]],s:[["Dnes mám ranní směnu.","Today I have a morning shift.","Өнөөдөр би өглөөний ээлжтэй."],["Zítra mám volno.","Tomorrow I am off.","Маргааш би амарна."],["Kolik je hodin?","What time is it?","Цаг хэд болж байна?"],["Začínáme v šest hodin.","We start at six o'clock.","Бид зургаан цагт эхэлнэ."],["Přijdu za pět minut.","I will come in five minutes.","Би таван минутын дараа ирнэ."]]},
+{d:6,t:"Гэр бүл ба хүмүүс",g:"Гэр бүлийнхээ тухай ярих",w:[["rodina","family","гэр бүл"],["manželka","wife","эхнэр"],["bratr","brother","ах, дүү (эрэгтэй)"],["sestra","sister","эгч, дүү (эмэгтэй)"],["matka","mother","ээж"],["otec","father","аав"],["dítě","child","хүүхэд"],["přítel","friend","найз"],["muž","man","эрэгтэй хүн"],["žena","woman","эмэгтэй хүн"]],s:[["Moje rodina je v Mongolsku.","My family is in Mongolia.","Манай гэр бүл Монголд байгаа."],["Můj bratr bydlí tady.","My brother lives here.","Манай ах энд амьдардаг."],["Volám matce každý týden.","I call my mother every week.","Би ээждээ долоо хоног бүр залгадаг."],["To je můj přítel.","This is my friend.","Энэ миний найз."],["Mám rád svou rodinu.","I love my family.","Би гэр бүлдээ хайртай."]]},
+{d:7,t:"Гэр орон",g:"Байр, өрөө, хаягийн тухай",w:[["dům","house","байшин"],["byt","flat, apartment","байр"],["pokoj","room","өрөө"],["kuchyně","kitchen","гал тогоо"],["koupelna","bathroom","угаалгын өрөө"],["dveře","door","хаалга"],["okno","window","цонх"],["klíč","key","түлхүүр"],["postel","bed","ор"],["adresa","address","хаяг"]],s:[["Bydlím v malém bytě.","I live in a small flat.","Би жижиг байранд амьдардаг."],["Kde je kuchyně?","Where is the kitchen?","Гал тогоо хаана байна?"],["Nemám klíč.","I do not have the key.","Надад түлхүүр байхгүй."],["Okno je otevřené.","The window is open.","Цонх нээлттэй байна."],["Jaká je vaše adresa?","What is your address?","Таны хаяг юу вэ?"]]},
+{d:8,t:"Хоол ба ундаа",g:"Өлсөх, ус гуйх, хүнс нэрлэх",w:[["voda","water","ус"],["chléb","bread","талх"],["maso","meat","мах"],["rýže","rice","будаа"],["mléko","milk","сүү"],["káva","coffee","кофе"],["čaj","tea","цай"],["ovoce","fruit","жимс"],["zelenina","vegetables","ногоо"],["hladný","hungry","өлсгөлөн"]],s:[["Mám hlad.","I am hungry.","Би өлсөж байна."],["Chci vodu, prosím.","I want water, please.","Надад ус өгнө үү."],["Piju čaj bez cukru.","I drink tea without sugar.","Би чихэргүй цай уудаг."],["Maso je hotové.","The meat is ready.","Мах болсон байна."],["Kupuji chléb a mléko.","I buy bread and milk.","Би талх, сүү авч байна."]]},
+{d:9,t:"Дэлгүүр",g:"Юм хайх, касс асуух, авах",w:[["obchod","shop","дэлгүүр"],["prodavač","shop assistant","худалдагч"],["taška","bag","уут, цүнх"],["košík","basket","сагс"],["pokladna","checkout","касс"],["otevřeno","open","нээлттэй"],["zavřeno","closed","хаалттай"],["koupit","to buy","худалдаж авах"],["hledat","to look for","хайх"],["velikost","size","хэмжээ"]],s:[["Hledám rýži.","I am looking for rice.","Би будаа хайж байна."],["Kde je pokladna?","Where is the checkout?","Касс хаана байна?"],["Obchod je otevřený.","The shop is open.","Дэлгүүр нээлттэй байна."],["Potřebuji větší tašku.","I need a bigger bag.","Надад том уут хэрэгтэй."],["Chci to koupit.","I want to buy this.","Би үүнийг авмаар байна."]]},
+{d:10,t:"Өнгө ба хувцас",g:"Өнгө хэлэх, хувцас авах",w:[["barva","colour","өнгө"],["černá","black","хар"],["bílá","white","цагаан"],["modrá","blue","цэнхэр"],["červená","red","улаан"],["zelená","green","ногоон"],["tričko","T-shirt","цамц"],["kalhoty","trousers","өмд"],["bunda","jacket","куртка"],["boty","shoes","гутал"]],s:[["Líbí se mi modrá barva.","I like the blue colour.","Надад цэнхэр өнгө таалагддаг."],["Potřebuji nové boty.","I need new shoes.","Надад шинэ гутал хэрэгтэй."],["Tričko je malé.","The T-shirt is small.","Цамц жижиг байна."],["Mám černou bundu.","I have a black jacket.","Надад хар куртка байгаа."],["Jakou barvu chcete?","What colour do you want?","Та ямар өнгө хүсэж байна?"]]},
+{d:11,t:"Ажил: эхлэл",g:"Ахлагч, завсарлага, даалгавраа асуух",w:[["zaměstnanec","employee","ажилтан"],["vedoucí","supervisor","удирдагч, ахлагч"],["kolega","colleague","хамт ажиллагч"],["přestávka","break","завсарлага"],["šatna","locker room","хувцас солих өрөө"],["vstup","entrance","орох хаалга"],["karta zaměstnance","employee card","ажилтны карт"],["začátek","start","эхлэл"],["konec","end","төгсгөл"],["úkol","task","даалгавар"]],s:[["Kde je můj vedoucí?","Where is my supervisor?","Манай ахлагч хаана байна?"],["Přestávka je za deset minut.","The break is in ten minutes.","Завсарлага арван минутын дараа."],["Potřebuji kartu zaměstnance.","I need my employee card.","Надад ажилтны карт хэрэгтэй."],["Jaký je můj úkol?","What is my task?","Миний даалгавар юу вэ?"],["Směna končí v šest.","The shift ends at six.","Ээлж зургаан цагт дуусна."]]},
+{d:12,t:"Ажил: үйлдвэр",g:"Сервер угсрахад өдөр бүр хэрэглэдэг үгс",w:[["server","server","сервер"],["kabel","cable","кабель"],["šroub","screw","шураг"],["deska","board","самбар, хавтан"],["krabice","box","хайрцаг"],["štítek","label","шошго"],["rukavice","gloves","бээлий"],["nástroj","tool","багаж"],["kontrola","check, inspection","шалгалт"],["hotovo","done","болсон, дууссан"]],s:[["Server je hotový.","The server is done.","Сервер бэлэн боллоо."],["Chybí jeden šroub.","One screw is missing.","Нэг шураг дутуу байна."],["Zkontrolujte kabel, prosím.","Please check the cable.","Кабелийг шалгана уу."],["Dejte štítek na krabici.","Put the label on the box.","Шошгыг хайрцаг дээр наана уу."],["Potřebuji nové rukavice.","I need new gloves.","Надад шинэ бээлий хэрэгтэй."]]},
+{d:13,t:"Ажил: аюулгүй байдал",g:"Аюул, болгоомжтой, тусламж гуйх",w:[["bezpečnost","safety","аюулгүй байдал"],["brýle","glasses","нүдний шил"],["pozor","careful, caution","болгоомжтой"],["nebezpečí","danger","аюул"],["zakázáno","forbidden","хориотой"],["nouzový východ","emergency exit","яаралтай гарах гарц"],["hasicí přístroj","fire extinguisher","гал унтраагуур"],["zranění","injury","гэмтэл"],["pomoc","help","тусламж"],["pomalu","slowly","аажуухан"]],s:[["Pozor, je to těžké.","Careful, it is heavy.","Болгоомжтой, энэ хүнд."],["Noste ochranné brýle.","Wear safety glasses.","Хамгаалалтын шил зүүгээрэй."],["Tady je to zakázané.","It is forbidden here.","Энд хориотой."],["Potřebuji pomoc.","I need help.","Надад тусламж хэрэгтэй."],["Kde je nouzový východ?","Where is the emergency exit?","Яаралтай гарц хаана байна?"]]},
+{d:14,t:"Ажил: асуудал хэлэх",g:"Эвдрэл, дутуу, алдааг ахлагчдаа хэлэх",w:[["problém","problem","асуудал"],["chyba","error","алдаа"],["rozbitý","broken","эвдэрсэн"],["chybí","is missing","дутуу байна"],["nefunguje","does not work","ажиллахгүй байна"],["zastavit","to stop","зогсоох"],["opravit","to repair","засах"],["čekat","to wait","хүлээх"],["rychle","quickly","хурдан"],["znovu","again","дахин"]],s:[["Mám problém.","I have a problem.","Надад асуудал байна."],["Stroj nefunguje.","The machine does not work.","Машин ажиллахгүй байна."],["Chybí dva kabely.","Two cables are missing.","Хоёр кабель дутуу байна."],["Můžete to opravit?","Can you repair it?","Та үүнийг засаж чадах уу?"],["Zkuste to znovu.","Try it again.","Дахин оролдоорой."]]},
+{d:15,t:"Тээвэр: автобус, галт тэрэг",g:"Буудал, тасалбар, хоцролт",w:[["autobus","bus","автобус"],["zastávka","bus stop","автобусны буудал"],["jízdenka","ticket","тасалбар"],["vlak","train","галт тэрэг"],["nádraží","station","вокзал"],["řidič","driver","жолооч"],["nástup","boarding","суух"],["výstup","getting off","буух"],["zpoždění","delay","хоцролт"],["cesta","journey, way","зам, аялал"]],s:[["Kde je zastávka autobusu?","Where is the bus stop?","Автобусны буудал хаана байна?"],["Potřebuji jízdenku.","I need a ticket.","Надад тасалбар хэрэгтэй."],["Autobus má zpoždění.","The bus is delayed.","Автобус хоцорч байна."],["Vystupuji tady.","I get off here.","Би энд бууна."],["Vlak jede do Prahy.","The train goes to Prague.","Галт тэрэг Прага руу явна."]]}
+];
+</script>
+<script>
+DAYS.push(
+{d:16,t:"Хот ба чиглэл",g:"Зам асуух, зүүн/баруун, ойр/хол",w:[["ulice","street","гудамж"],["náměstí","square","талбай"],["most","bridge","гүүр"],["vlevo","on the left","зүүн талд"],["vpravo","on the right","баруун талд"],["rovně","straight","шулуун"],["blízko","near","ойрхон"],["daleko","far","хол"],["mapa","map","газрын зураг"],["centrum","centre","төв"]],s:[["Kde je centrum?","Where is the centre?","Төв хаана байна?"],["Jděte rovně a pak vlevo.","Go straight and then left.","Шулуун яваад зүүн тийш эргэнэ."],["Je to blízko?","Is it near?","Энэ ойрхон уу?"],["Most je daleko.","The bridge is far.","Гүүр хол байна."],["Hledám tuto ulici.","I am looking for this street.","Би энэ гудамжийг хайж байна."]]},
+{d:17,t:"Эмч ба бие",g:"Өвдөж байгаагаа хэлэх",w:[["lékař","doctor","эмч"],["nemocnice","hospital","эмнэлэг"],["bolest","pain","өвдөлт"],["hlava","head","толгой"],["záda","back","нуруу"],["ruka","hand, arm","гар"],["noha","leg, foot","хөл"],["horečka","fever","халуурах"],["kašel","cough","ханиалга"],["nemocný","sick","өвчтэй"]],s:[["Jsem nemocný.","I am sick.","Би өвчтэй байна."],["Bolí mě hlava.","My head hurts.","Миний толгой өвдөж байна."],["Mám horečku a kašel.","I have a fever and a cough.","Би халуурч, ханиалгаж байна."],["Potřebuji lékaře.","I need a doctor.","Надад эмч хэрэгтэй."],["Kde je nemocnice?","Where is the hospital?","Эмнэлэг хаана байна?"]]},
+{d:18,t:"Эмийн сан ба яаралтай",g:"Эм авах, даатгалын карт, түргэн тусламж",w:[["lékárna","pharmacy","эмийн сан"],["lék","medicine","эм"],["recept","prescription","жор"],["pojištění","insurance","даатгал"],["karta pojištěnce","insurance card","даатгалын карт"],["ambulance","ambulance","түргэн тусламж"],["číslo","number","дугаар"],["volat","to call","залгах"],["urgentní","urgent","яаралтай"],["zdravý","healthy","эрүүл"]],s:[["Potřebuji lék proti bolesti.","I need pain medicine.","Надад өвчин намдаах эм хэрэгтэй."],["Tady je moje karta pojištěnce.","Here is my insurance card.","Энэ миний даатгалын карт."],["Zavolejte ambulanci!","Call an ambulance!","Түргэн тусламж дуудаарай!"],["Je to urgentní.","It is urgent.","Энэ яаралтай байна."],["Už se cítím lépe.","I feel better now.","Би одоо дээрдэж байна."]]},
+{d:19,t:"Албан газар, бичиг баримт",g:"Паспорт, зөвшөөрөл, гарын үсэг",w:[["úřad","office, authority","албан газар"],["pas","passport","паспорт"],["povolení","permit","зөвшөөрөл"],["smlouva","contract","гэрээ"],["podpis","signature","гарын үсэг"],["formulář","form","маягт"],["razítko","stamp","тамга"],["kopie","copy","хуулбар"],["platný","valid","хүчинтэй"],["termín","appointment, deadline","товлосон хугацаа"]],s:[["Mám termín na úřadě.","I have an appointment at the office.","Би албан газарт цаг авсан."],["Tady je můj pas.","Here is my passport.","Энэ миний паспорт."],["Kde mám podepsat?","Where should I sign?","Би хаана гарын үсэг зурах вэ?"],["Potřebuji kopii smlouvy.","I need a copy of the contract.","Надад гэрээний хуулбар хэрэгтэй."],["Povolení je platné.","The permit is valid.","Зөвшөөрөл хүчинтэй байна."]]},
+{d:20,t:"Банк ба утас",g:"Дугаар солилцох, мессеж, цэнэглэгч",w:[["banka","bank","банк"],["účet","account","данс"],["telefon","phone","утас"],["číslo telefonu","phone number","утасны дугаар"],["zpráva","message","мессеж"],["internet","internet","интернет"],["heslo","password","нууц үг"],["nabíječka","charger","цэнэглэгч"],["sim karta","SIM card","сим карт"],["kredit","credit, top-up","нэгж, цэнэглэлт"]],s:[["Jaké je vaše číslo telefonu?","What is your phone number?","Таны утасны дугаар хэд вэ?"],["Pošlu vám zprávu.","I will send you a message.","Би танд мессеж илгээнэ."],["Telefon se nenabíjí.","The phone is not charging.","Утас цэнэглэгдэхгүй байна."],["Potřebuji novou nabíječku.","I need a new charger.","Надад шинэ цэнэглэгч хэрэгтэй."],["Internet nefunguje.","The internet does not work.","Интернет ажиллахгүй байна."]]},
+{d:21,t:"Ресторан, кафэ",g:"Ширээ, цэс, хоол захиалах",w:[["restaurace","restaurant","ресторан"],["menu","menu","цэс"],["polévka","soup","шөл"],["hlavní jídlo","main dish","үндсэн хоол"],["příloha","side dish","хачир"],["číšník","waiter","зөөгч"],["stůl","table","ширээ"],["chutný","tasty","амттай"],["spropitné","tip","гарын мөнгө"],["bez masa","without meat","махгүй"]],s:[["Máte volný stůl?","Do you have a free table?","Сул ширээ байна уу?"],["Dám si polévku.","I will have soup.","Би шөл авъя."],["Jídlo je velmi chutné.","The food is very tasty.","Хоол маш амттай байна."],["Bez masa, prosím.","Without meat, please.","Махгүй өгнө үү."],["Zaplatím kartou.","I will pay by card.","Би картаар төлнө."]]},
+{d:22,t:"Цаг агаар",g:"Хүйтэн, бороо, цас — өдөр тутмын яриа",w:[["počasí","weather","цаг агаар"],["slunce","sun","нар"],["déšť","rain","бороо"],["sníh","snow","цас"],["vítr","wind","салхи"],["zima","cold, winter","хүйтэн, өвөл"],["teplo","warm","дулаан"],["mrak","cloud","үүл"],["deštník","umbrella","шүхэр"],["předpověď","forecast","урьдчилсан мэдээ"]],s:[["Dnes je zima.","It is cold today.","Өнөөдөр хүйтэн байна."],["Bude pršet.","It will rain.","Бороо орно."],["Svítí slunce.","The sun is shining.","Нар гарч байна."],["Potřebuji deštník.","I need an umbrella.","Надад шүхэр хэрэгтэй."],["Zítra bude teplo.","Tomorrow will be warm.","Маргааш дулаан болно."]]},
+{d:23,t:"Хэл сурах",g:"Ойлгохгүй үедээ хэрэглэх хамгийн чухал өгүүлбэрүүд",w:[["slovo","word","үг"],["věta","sentence","өгүүлбэр"],["otázka","question","асуулт"],["odpověď","answer","хариулт"],["rozumět","to understand","ойлгох"],["mluvit","to speak","ярих"],["poslouchat","to listen","сонсох"],["číst","to read","унших"],["psát","to write","бичих"],["opakovat","to repeat","давтах"]],s:[["Rozumím trochu.","I understand a little.","Би бага зэрэг ойлгодог."],["Mluvte pomalu, prosím.","Speak slowly, please.","Аажуухан ярина уу."],["Jak se to řekne česky?","How do you say it in Czech?","Үүнийг чехээр юу гэж хэлдэг вэ?"],["Můžete to zopakovat?","Can you repeat it?","Та давтаж хэлж чадах уу?"],["Učím se každý den.","I learn every day.","Би өдөр бүр сурдаг."]]},
+{d:24,t:"Чөлөөт цаг",g:"Амралтын өдөр, хобби",w:[["volný čas","free time","чөлөөт цаг"],["hudba","music","хөгжим"],["film","movie","кино"],["sport","sport","спорт"],["procházka","walk","зугаалга"],["park","park","цэцэрлэгт хүрээлэн"],["kniha","book","ном"],["hra","game","тоглоом"],["odpočinek","rest","амралт"],["výlet","trip","аялал, зугаалга"]],s:[["O víkendu odpočívám.","I rest at the weekend.","Амралтын өдрөөр би амардаг."],["Poslouchám hudbu.","I listen to music.","Би хөгжим сонсдог."],["Jdeme na procházku.","We are going for a walk.","Бид зугаалахаар явж байна."],["Líbí se mi tento film.","I like this movie.","Надад энэ кино таалагддаг."],["Čtu knihu večer.","I read a book in the evening.","Би орой ном уншдаг."]]},
+{d:25,t:"Өдөр тутмын үйлдэл",g:"Хамгийн хэрэгтэй 10 үйл үг",w:[["vstávat","to get up","босох"],["jít","to go (on foot)","явах"],["jet","to go (by vehicle)","унаагаар явах"],["dělat","to do, make","хийх"],["jíst","to eat","идэх"],["pít","to drink","уух"],["spát","to sleep","унтах"],["pracovat","to work","ажиллах"],["učit se","to learn","сурах"],["pomáhat","to help","туслах"]],s:[["Vstávám v pět hodin.","I get up at five.","Би таван цагт босдог."],["Jdu do práce.","I go to work.","Би ажилдаа явж байна."],["Po směně spím.","After the shift I sleep.","Ээлжийн дараа би унтдаг."],["Pomáhám kolegovi.","I help my colleague.","Би хамт ажиллагчдаа тусалдаг."],["Večer se učím.","In the evening I study.","Орой би хичээллэдэг."]]},
+{d:26,t:"Төлөвлөгөө ба цаг хугацаа",g:"Одоо, дараа, удахгүй, амралт",w:[["brzy","soon","удахгүй"],["později","later","дараа нь"],["teď","now","одоо"],["vždy","always","үргэлж"],["někdy","sometimes","заримдаа"],["nikdy","never","хэзээ ч үгүй"],["plán","plan","төлөвлөгөө"],["schůzka","meeting","уулзалт"],["volno","day off","амралтын өдөр"],["dovolená","holiday, vacation","ээлжийн амралт"]],s:[["Teď nemám čas.","I do not have time now.","Одоо надад цаг алга."],["Uvidíme se později.","See you later.","Дараа уулзъя."],["Mám plán na zítra.","I have a plan for tomorrow.","Маргаашийн төлөвлөгөө надад бий."],["Schůzka je v deset.","The meeting is at ten.","Уулзалт аравт болно."],["Příští týden mám dovolenou.","Next week I have a holiday.","Дараа долоо хоногт би амралттай."]]},
+{d:27,t:"Асуулт тавих",g:"Хэн, юу, хаана, хэзээ, яагаад",w:[["kdo","who","хэн"],["co","what","юу"],["kde","where","хаана"],["kdy","when","хэзээ"],["proč","why","яагаад"],["jak","how","хэрхэн"],["kolik","how many, how much","хэд"],["který","which","аль"],["čí","whose","хэний"],["odkud","from where","хаанаас"]],s:[["Kdo je to?","Who is that?","Энэ хэн бэ?"],["Co děláte?","What are you doing?","Та юу хийж байна?"],["Kdy začíná směna?","When does the shift start?","Ээлж хэзээ эхэлдэг вэ?"],["Jak se dostanu na nádraží?","How do I get to the station?","Вокзал руу хэрхэн очих вэ?"],["Odkud jste?","Where are you from?","Та хаанаас ирсэн бэ?"]]},
+{d:28,t:"Мессеж ба харилцаа",g:"Залгах, илгээх, баталгаажуулах",w:[["zavolat","to call (phone)","залгах"],["napsat","to write (a message)","бичих"],["poslat","to send","илгээх"],["dostat","to receive","хүлээн авах"],["fotka","photo","зураг"],["soubor","file","файл"],["skupina","group","бүлэг"],["oznámení","announcement","зарлал"],["potvrdit","to confirm","баталгаажуулах"],["odpovědět","to reply","хариулах"]],s:[["Zavolám ti večer.","I will call you in the evening.","Би орой чам руу залгана."],["Pošli mi fotku.","Send me a photo.","Надад зураг илгээгээрэй."],["Dostal jsem zprávu.","I received the message.","Би мессеж хүлээн авсан."],["Potvrďte to, prosím.","Please confirm it.","Үүнийг баталгаажуулна уу."],["Odpovím za chvíli.","I will reply in a moment.","Би удахгүй хариулна."]]},
+{d:29,t:"Тайлбарлах үгс",g:"Том/жижиг, шинэ/хуучин, ядарсан/баяртай",w:[["šťastný","happy","аз жаргалтай"],["unavený","tired","ядарсан"],["silný","strong","хүчтэй"],["rychlý","fast","хурдан"],["pomalý","slow","удаан"],["nový","new","шинэ"],["starý","old","хуучин"],["velký","big","том"],["malý","small","жижиг"],["důležitý","important","чухал"]],s:[["Jsem unavený po směně.","I am tired after the shift.","Ээлжийн дараа би ядарсан байна."],["Dnes jsem šťastný.","I am happy today.","Өнөөдөр би баяртай байна."],["To je důležité.","That is important.","Энэ чухал."],["Krabice je velká a těžká.","The box is big and heavy.","Хайрцаг том, хүнд байна."],["Mám nový telefon.","I have a new phone.","Надад шинэ утас бий."]]},
+{d:30,t:"Бүтэн өдөр — давталт",g:"Өглөөнөөс орой хүртэл өөрийнхөө тухай ярих",w:[["snídaně","breakfast","өглөөний хоол"],["oběd","lunch","өдрийн хоол"],["večeře","dinner","оройн хоол"],["domů","home (direction)","гэр лүү"],["venku","outside","гадаа"],["uvnitř","inside","дотор"],["spolu","together","хамтдаа"],["sám","alone","ганцаараа"],["připravený","ready","бэлэн"],["skvělý","great","гайхалтай"]],s:[["Ráno snídám a jdu do práce.","In the morning I have breakfast and go to work.","Өглөө би өглөөний хоол идээд ажилдаа явдаг."],["V práci mluvím česky i anglicky.","At work I speak Czech and English.","Ажил дээрээ би чех, англиар ярьдаг."],["Po práci jdu domů.","After work I go home.","Ажлын дараа би гэр лүүгээ явдаг."],["Večer volám rodině.","In the evening I call my family.","Орой би гэр бүл рүүгээ залгадаг."],["Jsem připravený na další den.","I am ready for the next day.","Би дараагийн өдөрт бэлэн байна."]]}
+);
+var WORK=[
+["start","Dobrý den, jsem nový zaměstnanec.","Сайн байна уу, би шинэ ажилтан байна."],
+["start","Kde mám začít?","Би хаанаас эхлэх вэ?"],
+["start","Můžete mi to ukázat?","Та надад үзүүлж чадах уу?"],
+["start","Rozumím.","Ойлголоо."],
+["start","Nerozumím, mluvte pomalu, prosím.","Ойлгохгүй байна, аажуухан ярина уу."],
+["start","Jaký je další úkol?","Дараагийн даалгавар юу вэ?"],
+["start","Hotovo, co dál?","Боллоо, дараа нь юу хийх вэ?"],
+["start","Můžu si vzít přestávku?","Би завсарлага авч болох уу?"],
+["start","Kde je šatna?","Хувцас солих өрөө хаана байна?"],
+["problem","Chybí materiál.","Материал дутуу байна."],
+["problem","Tento kabel je poškozený.","Энэ кабель гэмтсэн байна."],
+["problem","Server nefunguje.","Сервер ажиллахгүй байна."],
+["problem","Potřebuji vedoucího.","Надад ахлагч хэрэгтэй."],
+["problem","Chybí jeden šroub.","Нэг шураг дутуу байна."],
+["safety","Pozor, těžký server!","Болгоомжтой, хүнд сервер!"],
+["safety","Noste rukavice.","Бээлий өмсөөрэй."],
+["safety","Zastavte stroj!","Машиныг зогсоо!"],
+["safety","Jsem zraněný, potřebuji pomoc.","Би гэмтсэн, тусламж хэрэгтэй."],
+["safety","Děkuji za pomoc.","Тусламжид баярлалаа."]
+];
+var BUILDER={
+en:[
+["Би Foxconn-д ажилладаг.","I work at Foxconn"],
+["Надад тусламж хэрэгтэй.","I need help"],
+["Сервер бэлэн боллоо.","The server is ready"],
+["Автобусны буудал хаана байна?","Where is the bus stop"],
+["Би чех хэл сурч байна.","I am learning Czech"],
+["Аажуухан ярина уу.","Please speak slowly"],
+["Би Монголоос ирсэн.","I am from Mongolia"],
+["Өнөөдөр би амарна.","Today I am off"]
+],
+cz:[
+["Би Foxconn-д ажилладаг.","Pracuji ve Foxconnu"],
+["Надад тусламж хэрэгтэй.","Potřebuji pomoc"],
+["Сервер бэлэн боллоо.","Server je hotový"],
+["Автобусны буудал хаана байна?","Kde je zastávka"],
+["Би чех хэл сурч байна.","Učím se česky"],
+["Аажуухан ярина уу.","Mluvte pomalu prosím"],
+["Би Монголоос ирсэн.","Jsem z Mongolska"],
+["Өнөөдөр би амарна.","Dnes mám volno"]
+]};
+</script>
+<script>
+/* ---------- Guarded storage (share app: each visitor's progress on their own device) ---------- */
+var STORE_KEY="ankhlan-khel-surakh-v1";
+var storageOK=false;
+try{
+  var probe="__ankhlan_probe__";
+  window.localStorage.setItem(probe,"1");
+  window.localStorage.removeItem(probe);
+  storageOK=true;
+}catch(e){storageOK=false;}
+function storeGet(){
+  if(!storageOK)return null;
+  try{return window.localStorage.getItem(STORE_KEY);}catch(e){storageOK=false;showStorageWarn();return null;}
+}
+function storeSet(v){
+  if(!storageOK)return false;
+  try{window.localStorage.setItem(STORE_KEY,v);return true;}
+  catch(e){storageOK=false;showStorageWarn();return false;}
+}
+function showStorageWarn(){
+  var w=document.getElementById("storageWarn");
+  if(w)w.className="warn show";
+}
+function defaultState(){return{completed:{},difficult:[],streak:0,best:0,lastDate:null};}
+var state=defaultState();
+(function loadState(){
+  var raw=storeGet();
+  if(!raw)return;
+  try{
+    var parsed=JSON.parse(raw);
+    if(parsed&&typeof parsed==="object"&&parsed.completed&&typeof parsed.completed==="object"){
+      state.completed=parsed.completed;
+      state.difficult=Array.isArray(parsed.difficult)?parsed.difficult:[];
+      state.streak=parsed.streak|0; state.best=parsed.best|0;
+      state.lastDate=parsed.lastDate||null;
+    }
+  }catch(e){/* corrupted save: start fresh, never crash boot */}
+})();
+function saveState(){storeSet(JSON.stringify(state));}
+
+/* ---------- Helpers ---------- */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast");t.textContent=msg;t.className="toast show";
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.className="toast";},2600);
+}
+function dateStr(dt){
+  var m=dt.getMonth()+1,d=dt.getDate();
+  return dt.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(d<10?"0":"")+d;
+}
+function todayStr(){return dateStr(new Date());}
+function yesterdayStr(){var d=new Date();d.setDate(d.getDate()-1);return dateStr(d);}
+function seededShuffle(arr,seed){
+  var a=arr.slice(),s=seed>>>0||1;
+  function rnd(){s=(s*1664525+1013904223)>>>0;return s/4294967296;}
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+var SPEAKER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
+function listenBtn(text,lang){
+  return '<button class="listen" data-speak="'+esc(text)+'" data-lang="'+lang+'" aria-label="Сонсох: '+esc(text)+'">'+SPEAKER+'</button>';
+}
+function speak(text,lang){
+  try{
+    if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){
+      toast("Энэ төхөөрөмж дээр дуугаар унших боломжгүй байна.");return;
+    }
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang=(lang==="cz")?"cs-CZ":"en-US";
+    u.rate=0.85;
+    var voices=window.speechSynthesis.getVoices()||[];
+    var prefix=(lang==="cz")?"cs":"en";
+    for(var i=0;i<voices.length;i++){
+      if(voices[i].lang&&voices[i].lang.toLowerCase().indexOf(prefix)===0){u.voice=voices[i];break;}
+    }
+    window.speechSynthesis.speak(u);
+  }catch(e){toast("Дуу гаргаж чадсангүй.");}
+}
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest?ev.target.closest("[data-speak]"):null;
+  if(b){speak(b.getAttribute("data-speak"),b.getAttribute("data-lang"));}
+});
+
+/* ---------- Navigation: each section opens separately ---------- */
+var currentView="home";
+function show(view){
+  currentView=view;
+  var views=document.querySelectorAll(".view");
+  for(var i=0;i<views.length;i++)views[i].classList.remove("active");
+  var el=$("view-"+view);
+  if(el)el.classList.add("active");
+  window.scrollTo(0,0);
+  if(view==="home")renderHome();
+  if(view==="plan")renderPlan();
+  if(view==="work")renderWork();
+  if(view==="builder")renderBuilder();
+  if(view==="review")startReview();
+  if(view==="progress")renderProgress();
+}
+document.querySelectorAll("[data-open]").forEach(function(el){
+  el.addEventListener("click",function(){show(el.getAttribute("data-open"));});
+});
+document.querySelectorAll("[data-back]").forEach(function(el){
+  el.addEventListener("click",function(){show("home");});
+});
+
+/* ---------- Home ---------- */
+function completedCount(){return Object.keys(state.completed).length;}
+function nextDay(){
+  for(var i=0;i<DAYS.length;i++){if(!state.completed[DAYS[i].d])return DAYS[i];}
+  return null;
+}
+function renderHome(){
+  var done=completedCount(),nd=nextDay();
+  $("statStreak").textContent=state.streak;
+  $("statDone").textContent=done+" / 30";
+  $("statWords").textContent=done*10;
+  $("homeBar").style.width=Math.round(done/30*100)+"%";
+  if(nd){
+    $("heroTitle").textContent="Өдөр "+nd.d+": "+nd.t;
+    $("heroText").textContent=nd.g+". 10 үг, 5 өгүүлбэр, жижиг тест — ойролцоогоор 10 минут.";
+    $("todayBtn").textContent=(done===0?"Эхний хичээл эхлэх →":"Өнөөдрийн хичээл эхлэх →");
+    $("homeProgressNote").textContent=done===0?
+      "Эхний өдрөө өнөөдөр дуусгаарай. Бага багаар, өдөр бүр.":
+      "30 өдрөөс "+done+" дууссан. Дараагийнх: Өдөр "+nd.d+" — "+nd.t+".";
+  }else{
+    $("heroTitle").textContent="30 өдөр бүгд дууслаа! 🎉";
+    $("heroText").textContent="Гайхалтай! Одоо давтах үгс, ажил дээрх өгүүлбэрүүдээр бататгаарай.";
+    $("todayBtn").textContent="Давтах үгс рүү →";
+    $("homeProgressNote").textContent="Бүх 30 өдөр дууссан. 300 үг үзлээ!";
+  }
+}
+$("todayBtn").addEventListener("click",function(){
+  var nd=nextDay();
+  if(nd)openLesson(nd.d,"words");else show("review");
+});
+$("randomCard").addEventListener("click",function(){
+  var day=DAYS[Math.floor(Math.random()*DAYS.length)];
+  var w=day.w[Math.floor(Math.random()*day.w.length)];
+  $("randomWord").textContent=w[0]+" · "+w[1]+" — "+w[2];
+  speak(w[0],"cz");
+});
+
+/* ---------- Plan ---------- */
+function renderPlan(){
+  var html="";
+  DAYS.forEach(function(day){
+    var done=!!state.completed[day.d];
+    var score=done&&state.completed[day.d].score!=null?" · тест "+state.completed[day.d].score+"/5":"";
+    html+='<button class="dayrow'+(done?" done":"")+'" data-day="'+day.d+'">'
+      +'<span class="daynum">'+day.d+'</span>'
+      +'<span class="dt"><b>'+esc(day.t)+'</b><span>'+esc(day.g)+score+'</span></span>'
+      +(done?'<span class="chk">✓</span>':'<span style="color:var(--muted)">›</span>')
+      +'</button>';
+  });
+  $("dayList").innerHTML=html;
+  $("dayList").querySelectorAll("[data-day]").forEach(function(el){
+    el.addEventListener("click",function(){openLesson(parseInt(el.getAttribute("data-day"),10),"words");});
+  });
+}
+
+/* ---------- Lesson ---------- */
+var lesson={day:null,step:"words",quiz:null};
+function dayByNum(n){for(var i=0;i<DAYS.length;i++)if(DAYS[i].d===n)return DAYS[i];return DAYS[0];}
+function openLesson(n,step){
+  lesson.day=dayByNum(n);lesson.step=step||"words";lesson.quiz=null;
+  show("lesson");renderLesson();
+}
+document.querySelectorAll(".step").forEach(function(el){
+  el.addEventListener("click",function(){
+    lesson.step=el.getAttribute("data-step");
+    if(lesson.step==="quiz")lesson.quiz=null;
+    renderLesson();
+  });
+});
+function renderLesson(){
+  var day=lesson.day,done=!!state.completed[day.d];
+  $("lessonHead").innerHTML="<h2>Өдөр "+day.d+": "+esc(day.t)+(done?' <span style="color:var(--green)">✓</span>':"")+"</h2>"
+    +'<p class="lead">'+esc(day.g)+"</p>";
+  document.querySelectorAll(".step").forEach(function(el){
+    el.classList.toggle("on",el.getAttribute("data-step")===lesson.step);
+  });
+  if(lesson.step==="words")renderWords();
+  else if(lesson.step==="sent")renderSentences();
+  else renderQuiz();
+  window.scrollTo(0,0);
+}
+function isDifficult(dayNum,idx){return state.difficult.indexOf(dayNum+"-"+idx)>=0;}
+function renderWords(){
+  var day=lesson.day,html='<p class="small">Үг бүрийг сонсоод дагаж хэлээрэй. Хэцүү үгээ ★ дарж тэмдэглэвэл «Давтах үгс»-д орно.</p>';
+  day.w.forEach(function(w,i){
+    var star=isDifficult(day.d,i);
+    html+='<div class="word"><div style="display:flex;align-items:center;gap:10px">'
+      +'<div class="mn" style="flex:1;margin:0">'+esc(w[2])+"</div>"
+      +'<button class="star'+(star?" on":"")+'" data-star="'+i+'" aria-label="Хэцүү гэж тэмдэглэх">★</button></div>'
+      +'<div class="langline"><span class="tag cz">ЧЕХ</span><span class="txt">'+esc(w[0])+"</span>"+listenBtn(w[0],"cz")+"</div>"
+      +'<div class="langline"><span class="tag en">АНГЛИ</span><span class="txt">'+esc(w[1])+"</span>"+listenBtn(w[1],"en")+"</div>"
+      +"</div>";
+  });
+  html+='<div class="btnrow"><button class="btn primary" id="toSent">Өгүүлбэрүүд рүү →</button></div>';
+  $("lessonBody").innerHTML=html;
+  $("lessonBody").querySelectorAll("[data-star]").forEach(function(el){
+    el.addEventListener("click",function(){
+      var key=day.d+"-"+el.getAttribute("data-star");
+      var pos=state.difficult.indexOf(key);
+      if(pos>=0){state.difficult.splice(pos,1);el.classList.remove("on");toast("Тэмдэглэгээ ариллаа.");}
+      else{state.difficult.push(key);el.classList.add("on");toast("«Давтах үгс»-д нэмэгдлээ ★");}
+      saveState();
+    });
+  });
+  $("toSent").addEventListener("click",function(){lesson.step="sent";renderLesson();});
+}
+function renderSentences(){
+  var day=lesson.day,html='<p class="small">Өгүүлбэр бүрийг сонсоод чангаар дагаж хэлээрэй. Дуурайх нь хамгийн сайн дасгал.</p>';
+  day.s.forEach(function(s){
+    html+='<div class="sent">'
+      +'<div class="langline"><span class="tag cz">ЧЕХ</span><span class="txt">'+esc(s[0])+"</span>"+listenBtn(s[0],"cz")+"</div>"
+      +'<div class="langline"><span class="tag en">АНГЛИ</span><span class="txt">'+esc(s[1])+"</span>"+listenBtn(s[1],"en")+"</div>"
+      +'<div class="mn">'+esc(s[2])+"</div></div>";
+  });
+  html+='<div class="btnrow"><button class="btn" id="backWords">← Үгс</button>'
+    +'<button class="btn primary" id="toQuiz">Тест эхлэх →</button></div>';
+  $("lessonBody").innerHTML=html;
+  $("backWords").addEventListener("click",function(){lesson.step="words";renderLesson();});
+  $("toQuiz").addEventListener("click",function(){lesson.step="quiz";lesson.quiz=null;renderLesson();});
+}
+function buildQuiz(day){
+  var qs=[];
+  for(var k=0;k<5;k++){
+    var idx=(day.d+k*2)%10;
+    var lang=(k%2===0)?"cz":"en";
+    var prompt=(lang==="cz")?day.w[idx][0]:day.w[idx][1];
+    var correct=day.w[idx][2];
+    var others=[day.w[(idx+1)%10][2],day.w[(idx+3)%10][2],day.w[(idx+5)%10][2]];
+    var options=seededShuffle([correct].concat(others),day.d*100+k*7+3);
+    qs.push({prompt:prompt,lang:lang,correct:correct,options:options});
+  }
+  return{qs:qs,idx:0,score:0,answered:false,finished:false};
+}
+function renderQuiz(){
+  var day=lesson.day;
+  if(!lesson.quiz)lesson.quiz=buildQuiz(day);
+  var qz=lesson.quiz;
+  if(qz.finished){renderQuizResult();return;}
+  var q=qz.qs[qz.idx];
+  var html='<p class="qmeta">Асуулт '+(qz.idx+1)+" / 5 · Оноо: "+qz.score+"</p>"
+    +'<div class="panel center"><p class="small" style="margin:0 0 6px">'+(q.lang==="cz"?"Чех үгийн утга аль нь вэ?":"Англи үгийн утга аль нь вэ?")+"</p>"
+    +'<div style="font-size:1.7rem;font-weight:800;margin-bottom:10px">'+esc(q.prompt)+"</div>"
+    +listenBtn(q.prompt,q.lang)+"</div>";
+  q.options.forEach(function(opt){
+    html+='<button class="opt" data-opt="'+esc(opt)+'">'+esc(opt)+"</button>";
+  });
+  html+='<div class="feedback" id="quizFb"></div><div class="btnrow" id="quizNextRow"></div>';
+  $("lessonBody").innerHTML=html;
+  $("lessonBody").querySelectorAll("[data-opt]").forEach(function(el){
+    el.addEventListener("click",function(){
+      if(qz.answered)return;
+      qz.answered=true;
+      var picked=el.getAttribute("data-opt"),right=(picked===q.correct);
+      if(right)qz.score++;
+      $("lessonBody").querySelectorAll("[data-opt]").forEach(function(o){
+        o.disabled=true;
+        if(o.getAttribute("data-opt")===q.correct)o.classList.add("right");
+        else if(o===el&&!right)o.classList.add("wrong");
+      });
+      var fb=$("quizFb");
+      fb.className="feedback show "+(right?"ok":"no");
+      fb.textContent=right?"Зөв! Сайн байна. ✓":"Буруу байна. Зөв хариулт: "+q.correct;
+      $("quizNextRow").innerHTML='<button class="btn primary" id="quizNext">'
+        +(qz.idx<4?"Дараагийн асуулт →":"Дүн харах →")+"</button>";
+      $("quizNext").addEventListener("click",function(){
+        if(qz.idx<4){qz.idx++;qz.answered=false;renderQuiz();}
+        else{qz.finished=true;renderQuizResult();}
+      });
+    });
+  });
+}
+function renderQuizResult(){
+  var day=lesson.day,qz=lesson.quiz,already=!!state.completed[day.d];
+  var msg=qz.score>=4?"Маш сайн! Энэ өдрийн үгсийг сайн сурлаа.":
+    qz.score>=3?"Сайн байна. Хэцүү үгсээ ★ тэмдэглээд давтаарай.":
+    "Зүгээр ээ — үгсээ дахин хараад тестээ дахин хийгээрэй.";
+  var html='<div class="panel center"><p class="qmeta">Тестийн дүн</p>'
+    +'<div class="result-big">'+qz.score+" / 5</div><p>"+msg+"</p></div>"
+    +'<div class="btnrow">'
+    +(already?"":'<button class="btn coral" id="completeBtn">Өдрийг дуусгах ✓</button>')
+    +'<button class="btn" id="retryQuiz">Тест дахин хийх</button>'
+    +'<button class="btn" id="quizHome">Нүүр рүү</button></div>';
+  $("lessonBody").innerHTML=html;
+  var cb=$("completeBtn");
+  if(cb)cb.addEventListener("click",function(){completeDay(day,qz.score);});
+  $("retryQuiz").addEventListener("click",function(){lesson.quiz=null;renderQuiz();});
+  $("quizHome").addEventListener("click",function(){show("home");});
+}
+function completeDay(day,score){
+  var prev=state.completed[day.d];
+  state.completed[day.d]={
+    date:prev&&prev.date?prev.date:todayStr(),
+    score:prev&&prev.score!=null?Math.max(prev.score,score):score
+  };
+  var today=todayStr();
+  if(state.lastDate!==today){
+    state.streak=(state.lastDate===yesterdayStr())?state.streak+1:1;
+    state.lastDate=today;
+    if(state.streak>state.best)state.best=state.streak;
+  }
+  saveState();
+  toast("Өдөр "+day.d+" дууслаа! Дараалсан өдөр: "+state.streak+" 🔥");
+  var nd=nextDay();
+  $("lessonBody").innerHTML='<div class="panel center"><div class="result-big">🎉</div>'
+    +"<p><b>Өдөр "+day.d+" дууслаа!</b></p>"
+    +"<p class='small'>Дараалсан өдөр: "+state.streak+" · Нийт дууссан: "+completedCount()+" / 30</p></div>"
+    +'<div class="btnrow">'
+    +(nd?'<button class="btn primary" id="nextDayBtn">Дараагийн өдөр: '+nd.d+". "+esc(nd.t)+" →</button>":"")
+    +'<button class="btn" id="doneHome">Нүүр рүү</button></div>';
+  var nb=$("nextDayBtn");
+  if(nb)nb.addEventListener("click",function(){openLesson(nd.d,"words");});
+  $("doneHome").addEventListener("click",function(){show("home");});
+  renderLessonHeadOnly();
+}
+function renderLessonHeadOnly(){
+  var day=lesson.day;
+  $("lessonHead").innerHTML="<h2>Өдөр "+day.d+": "+esc(day.t)+' <span style="color:var(--green)">✓</span></h2>'
+    +'<p class="lead">'+esc(day.g)+"</p>";
+}
+
+/* ---------- Work phrases ---------- */
+var workCat="all";
+document.querySelectorAll("#workChips .chip").forEach(function(el){
+  el.addEventListener("click",function(){
+    workCat=el.getAttribute("data-cat");
+    document.querySelectorAll("#workChips .chip").forEach(function(c){c.classList.toggle("on",c===el);});
+    renderWork();
+  });
+});
+function renderWork(){
+  var html="";
+  WORK.forEach(function(p){
+    if(workCat!=="all"&&p[0]!==workCat)return;
+    html+='<div class="phrase"><div class="row"><div><div class="cz">'+esc(p[1])
+      +'</div><div class="mn">'+esc(p[2])+"</div></div>"+listenBtn(p[1],"cz")+"</div></div>";
+  });
+  $("workList").innerHTML=html||'<p class="small">Энэ бүлэгт өгүүлбэр алга.</p>';
+}
+
+/* ---------- Sentence builder ---------- */
+var builder={lang:"en",idx:0,chosen:[],solved:0,checked:false};
+$("buildEn").addEventListener("click",function(){builder.lang="en";builder.idx=0;builder.solved=0;syncBuilderChips();renderBuilder();});
+$("buildCz").addEventListener("click",function(){builder.lang="cz";builder.idx=0;builder.solved=0;syncBuilderChips();renderBuilder();});
+function syncBuilderChips(){
+  $("buildEn").classList.toggle("on",builder.lang==="en");
+  $("buildCz").classList.toggle("on",builder.lang==="cz");
+}
+function renderBuilder(){
+  var list=BUILDER[builder.lang];
+  var item=list[builder.idx%list.length];
+  var words=item[1].split(" ");
+  var tiles=seededShuffle(words.map(function(w,i){return{w:w,i:i};}),
+    (builder.lang==="en"?11:77)+builder.idx*13);
+  if(tiles.length>2&&tiles.map(function(t){return t.w;}).join(" ")===item[1])tiles.reverse();
+  builder.chosen=[];builder.checked=false;
+  var html='<p class="qmeta">Дасгал '+((builder.idx%list.length)+1)+" / "+list.length
+    +" · Зөв бүтээсэн: "+builder.solved+"</p>"
+    +'<div class="panel"><p class="small" style="margin:0 0 4px">Монголоор:</p>'
+    +'<div style="font-size:1.3rem;font-weight:800">'+esc(item[0])+"</div></div>"
+    +'<div class="answerline" id="answerLine"><span class="hint">Үгсийг энд дарааллаар нь дарна уу…</span></div>'
+    +'<div class="tiles" id="tileRow">'
+    +tiles.map(function(t){return '<button class="tile" data-tile="'+t.i+'" data-word="'+esc(t.w)+'">'+esc(t.w)+"</button>";}).join("")
+    +"</div>"
+    +'<div class="feedback" id="buildFb"></div>'
+    +'<div class="btnrow"><button class="btn primary" id="buildCheck">Шалгах</button>'
+    +'<button class="btn" id="buildClear">Цэвэрлэх</button>'
+    +'<button class="btn" id="buildNext">Дараагийнх →</button></div>';
+  $("builderBody").innerHTML=html;
+  function paintAnswer(){
+    var line=$("answerLine");
+    if(builder.chosen.length===0){
+      line.innerHTML='<span class="hint">Үгсийг энд дарааллаар нь дарна уу…</span>';return;
+    }
+    line.innerHTML=builder.chosen.map(function(c){
+      return '<button class="tile" data-unchose="'+c.i+'">'+esc(c.w)+"</button>";
+    }).join("");
+    line.querySelectorAll("[data-unchose]").forEach(function(el){
+      el.addEventListener("click",function(){
+        var i=parseInt(el.getAttribute("data-unchose"),10);
+        builder.chosen=builder.chosen.filter(function(c){return c.i!==i;});
+        var t=$("tileRow").querySelector('[data-tile="'+i+'"]');
+        if(t)t.classList.remove("used");
+        paintAnswer();
+      });
+    });
+  }
+  $("tileRow").querySelectorAll("[data-tile]").forEach(function(el){
+    el.addEventListener("click",function(){
+      el.classList.add("used");
+      builder.chosen.push({i:parseInt(el.getAttribute("data-tile"),10),w:el.getAttribute("data-word")});
+      paintAnswer();
+    });
+  });
+  $("buildClear").addEventListener("click",function(){renderBuilder();});
+  $("buildNext").addEventListener("click",function(){builder.idx++;renderBuilder();});
+  $("buildCheck").addEventListener("click",function(){
+    var fb=$("buildFb");
+    var answer=builder.chosen.map(function(c){return c.w;}).join(" ");
+    if(answer===item[1]){
+      if(!builder.checked)builder.solved++;
+      builder.checked=true;
+      fb.className="feedback show ok";
+      fb.innerHTML="Зөв бүтээлээ! ✓ &nbsp;"+esc(item[1]);
+      speak(item[1],builder.lang);
+    }else{
+      fb.className="feedback show no";
+      fb.textContent=builder.chosen.length<words.length?
+        "Бүх үгийг ашиглаарай. Дахин оролдоорой.":
+        "Дараалал буруу байна. Үг дээр дарж буцаагаад дахин оролдоорой.";
+    }
+  });
+}
+
+/* ---------- Review flashcards ---------- */
+var review={pool:[],idx:0,revealed:false};
+function startReview(){
+  var pool=[];
+  state.difficult.forEach(function(key){
+    var parts=key.split("-"),day=dayByNum(parseInt(parts[0],10)),i=parseInt(parts[1],10);
+    if(day&&day.w[i])pool.push({day:day.d,idx:i,w:day.w[i]});
+  });
+  if(pool.length>0){
+    $("reviewLead").textContent="★ тэмдэглэсэн "+pool.length+" үг. Карт дээр дарвал орчуулга гарна.";
+  }else{
+    Object.keys(state.completed).forEach(function(dn){
+      var day=dayByNum(parseInt(dn,10));
+      day.w.forEach(function(w,i){pool.push({day:day.d,idx:i,w:w});});
+    });
+    if(pool.length>0){
+      $("reviewLead").textContent="Дууссан өдрүүдийн үгс. Хэцүү үгээ хичээл дотроос ★ тэмдэглээрэй.";
+    }else{
+      DAYS[0].w.forEach(function(w,i){pool.push({day:1,idx:i,w:w});});
+      $("reviewLead").textContent="Эхлээд Өдөр 1-ийг хийгээрэй. Одоохондоо түүний үгсээр дасгал хийж болно.";
+    }
+  }
+  review.pool=seededShuffle(pool,Date.now()%100000);
+  review.idx=0;review.revealed=false;
+  renderReview();
+}
+function renderReview(){
+  if(review.pool.length===0){$("reviewBody").innerHTML='<p class="small">Давтах үг алга байна.</p>';return;}
+  var item=review.pool[review.idx%review.pool.length],w=item.w;
+  var html='<p class="qmeta">Карт '+((review.idx%review.pool.length)+1)+" / "+review.pool.length
+    +" · Өдөр "+item.day+"</p>"
+    +'<button class="flash" id="flashCard">'
+    +'<span class="sub">ЧЕХ · АНГЛИ</span>'
+    +'<span class="big">'+esc(w[0])+"</span>"
+    +'<span class="sub">'+esc(w[1])+"</span>"
+    +(review.revealed?'<span class="mn">'+esc(w[2])+"</span>":'<span class="sub">Орчуулгыг харахын тулд дарна уу</span>')
+    +"</button>"
+    +'<div class="btnrow" style="justify-content:center">'
+    +listenBtn(w[0],"cz")+listenBtn(w[1],"en")
+    +'<button class="btn" id="revDontKnow">Мэдэхгүй ★</button>'
+    +'<button class="btn primary" id="revKnow">Мэднэ ✓</button>'
+    +'<button class="btn" id="revNext">Дараагийнх →</button></div>';
+  $("reviewBody").innerHTML=html;
+  $("flashCard").addEventListener("click",function(){review.revealed=!review.revealed;renderReview();});
+  function advance(){review.idx++;review.revealed=false;renderReview();}
+  $("revNext").addEventListener("click",advance);
+  $("revKnow").addEventListener("click",advance);
+  $("revDontKnow").addEventListener("click",function(){
+    var key=item.day+"-"+item.idx;
+    if(state.difficult.indexOf(key)<0){state.difficult.push(key);saveState();toast("★ Давтах үгсэд нэмэгдлээ.");}
+    review.revealed=true;renderReview();
+  });
+}
+
+/* ---------- Progress, backup, restore ---------- */
+function renderProgress(){
+  var done=completedCount();
+  var html='<div class="stats">'
+    +'<div class="stat"><b>'+state.streak+'</b><span>дараалсан өдөр 🔥</span></div>'
+    +'<div class="stat"><b>'+state.best+'</b><span>хамгийн урт дараалал</span></div>'
+    +'<div class="stat"><b>'+done+' / 30</b><span>дууссан өдөр</span></div>'
+    +'<div class="stat"><b>'+state.difficult.length+'</b><span>★ давтах үг</span></div></div>'
+    +'<div class="bar"><i style="width:'+Math.round(done/30*100)+'%"></i></div>'
+    +'<p class="progress-note">'+(done===0?"Одоохондоо дууссан өдөр алга. Өдөр 1-ээс эхлээрэй!":
+      done>=30?"Бүх 30 өдөр дууссан. Гайхалтай! 🎉":
+      "Сайн явж байна — "+(30-done)+" өдөр үлдлээ.")+"</p>";
+  if(done>0){
+    html+='<div class="panel"><h3>Дууссан өдрүүд</h3><p class="small">'
+      +Object.keys(state.completed).map(function(dn){
+          var c=state.completed[dn];
+          return "Өдөр "+dn+(c.score!=null?" ("+c.score+"/5)":"");
+        }).join(" · ")+"</p></div>";
+  }
+  $("progressBody").innerHTML=html;
+}
+function backupText(){
+  return JSON.stringify({app:"ankhlan-khel-surakh",version:1,exported:new Date().toISOString(),state:state},null,2);
+}
+$("backupBtn").addEventListener("click",function(){
+  try{
+    var blob=new Blob([backupText()],{type:"application/json"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;a.download="ankhlan-khel-backup-"+todayStr()+".json";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},2000);
+    toast("Нөөц файл татагдлаа.");
+  }catch(e){toast("Файл татаж чадсангүй — «Текстээр хуулах»-ыг хэрэглээрэй.");}
+});
+$("copyBackupBtn").addEventListener("click",function(){
+  var text=backupText();
+  function fallback(){
+    var ta=$("restoreText");ta.value=text;ta.select();
+    toast("Нөөц текст доорх талбарт гарлаа — хуулж хадгалаарай.");
+  }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){toast("Нөөц хуулагдлаа.");},fallback);
+    }else fallback();
+  }catch(e){fallback();}
+});
+function applyRestore(text){
+  try{
+    var parsed=JSON.parse(text);
+    var s=(parsed&&parsed.state)?parsed.state:parsed;
+    if(!s||typeof s!=="object"||!s.completed||typeof s.completed!=="object")throw new Error("bad");
+    state.completed=s.completed;
+    state.difficult=Array.isArray(s.difficult)?s.difficult:[];
+    state.streak=s.streak|0;state.best=s.best|0;state.lastDate=s.lastDate||null;
+    saveState();renderProgress();renderHome();
+    toast("Явц сэргээгдлээ ✓ Дууссан өдөр: "+completedCount());
+  }catch(e){toast("Нөөц уншиж чадсангүй. Файл/текстээ шалгаарай.");}
+}
+$("restoreBtn").addEventListener("click",function(){
+  var file=$("restoreFile").files&&$("restoreFile").files[0];
+  var text=$("restoreText").value.trim();
+  if(file){
+    var reader=new FileReader();
+    reader.onload=function(){applyRestore(String(reader.result||""));};
+    reader.onerror=function(){toast("Файл уншиж чадсангүй.");};
+    reader.readAsText(file);
+  }else if(text){applyRestore(text);}
+  else toast("Эхлээд файл сонгох эсвэл текст буулгаарай.");
+});
+var resetArmed=false;
+$("resetBtn").addEventListener("click",function(){
+  if(!resetArmed){
+    resetArmed=true;
+    $("resetBtn").textContent="Үнэхээр устгах уу? Дахин дарна уу";
+    setTimeout(function(){resetArmed=false;$("resetBtn").textContent="Явцыг устгах";},4000);
+    return;
+  }
+  state=defaultState();saveState();resetArmed=false;
+  $("resetBtn").textContent="Явцыг устгах";
+  renderProgress();renderHome();
+  toast("Явц устгагдлаа. Эхнээс нь эхэлцгээе!");
+});
+
+/* ---------- Boot ---------- */
+(function boot(){
+  try{
+    if(!storageOK)showStorageWarn();
+    show("home");
+    $("boot").style.display="none";
+    $("app").hidden=false;
+    window.__ankhlanBooted=true;
+    if(window.__bootTimer)clearTimeout(window.__bootTimer);
+  }catch(e){
+    var b=$("boot");
+    if(b)b.innerHTML='<div class="boot-box"><p><b>Апп ачаалагдаж чадсангүй.</b></p><button class="btn primary" onclick="location.reload()">Дахин ачаалах</button></div>';
+  }
+})();
+</script>
+</body>
+</html>
