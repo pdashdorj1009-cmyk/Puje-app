@@ -23,7 +23,7 @@
       }
     })();
   </script>
-<meta name="description" content="nestly v1.0 — зардал хөтлөх ба English, Čeština хэл сурах. Дэлгэц рүү shortcut болгон нэмж болно." />
+<meta name="description" content="nestly v1.0 — цаг агаар, баярын өдрүүд, зардал хөтлөх ба English, Čeština хэл сурах. Дэлгэц рүү shortcut болгон нэмж болно." />
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0d7a5c" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121614" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -177,6 +177,98 @@
   .level-row{display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 2px}
   .level-row .pill{font-size:14px; padding:5px 12px}
   .hidden{display:none !important}
+  /* Home: weather + celebrations */
+  .switcher button{font-size:15px; padding:10px 4px; gap:6px; min-width:0; white-space:nowrap}
+  .switcher svg{width:18px;height:18px}
+  @media (max-width:420px){ .switcher button{font-size:14px; gap:4px} .switcher svg{width:16px;height:16px} }
+  .boot-loading{padding:28px 10px; text-align:center; color:var(--muted); font-weight:600}
+  .home-greet{font-size:24px; font-weight:800; margin:2px 0 2px; line-height:1.2}
+  .home-date{color:var(--muted); font-size:14px; margin:0 0 14px}
+  .weather-card{background:#0d4f4a; color:#fff; border-radius:var(--radius); overflow:hidden; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,.14)}
+  .weather-main{padding:16px}
+  .weather-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+  .weather-place{font-weight:700; font-size:16px; display:flex; align-items:center; gap:6px; margin:0; min-width:0}
+  .weather-place .wp-sub{color:rgba(255,255,255,.7); font-weight:500}
+  .weather-refresh{flex:none; width:38px; height:38px; border-radius:50%; border:0; background:rgba(255,255,255,.16); color:#fff; display:flex; align-items:center; justify-content:center}
+  .weather-refresh:disabled{opacity:.5; cursor:default}
+  .weather-refresh .spin{animation:wx-spin 1s linear infinite}
+  @keyframes wx-spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){ .weather-refresh .spin{animation:none} }
+  .weather-now{display:flex; align-items:center; gap:16px; margin-top:6px}
+  .weather-temp{font-size:60px; font-weight:800; line-height:1; letter-spacing:-1px; font-variant-numeric:tabular-nums}
+  .weather-desc{font-size:18px; font-weight:600; display:flex; align-items:center; gap:8px; margin:0}
+  .weather-sub{color:rgba(255,255,255,.82); font-size:14px; margin:4px 0 0}
+  .weather-updated{color:rgba(255,255,255,.62); font-size:12px; margin:2px 0 0}
+  .weather-details{display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; margin-top:16px; font-size:14px}
+  @media (min-width:560px){ .weather-details{grid-template-columns:repeat(4,1fr)} }
+  .weather-details .wd{display:flex; align-items:center; gap:8px; min-width:0}
+  .weather-details .wd svg{flex:none; color:rgba(255,255,255,.72)}
+  .weather-details .wd span{min-width:0}
+  .weather-hint{margin:14px 0 0; font-size:14px; font-weight:500; color:#e6fff8}
+  .weather-state{padding:26px 10px 22px; text-align:center}
+  .weather-state p{margin:8px 0 0}
+  .weather-state .ws-sub{color:rgba(255,255,255,.72); font-size:14px}
+  .weather-retry{margin-top:14px; border:0; border-radius:999px; background:#fff; color:#0d4f4a; font-weight:700; padding:9px 22px}
+  .weather-retry:disabled{opacity:.55}
+  .weather-forecast{border-top:1px solid rgba(255,255,255,.22); padding:12px 8px 14px}
+  .weather-forecast ul{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); list-style:none; margin:0; padding:0}
+  .weather-forecast li{min-width:0; padding:0 3px; text-align:center}
+  .fc-label{font-size:12px; font-weight:600; color:rgba(255,255,255,.78); margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .fc-icon{margin:6px 0 0; display:flex; justify-content:center}
+  .fc-temp{margin:5px 0 0; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .fc-temp .fc-low{color:rgba(255,255,255,.62); font-weight:500}
+  .fc-precip{margin:2px 0 0; font-size:12px; color:#b8f1e4; height:16px; display:flex; align-items:center; justify-content:center; gap:2px}
+  .cel-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:20px 0 4px}
+  .cel-head h2{margin:0; font-size:19px; display:flex; align-items:center; gap:8px; white-space:nowrap}
+  @media (max-width:480px){ .cel-add{font-size:13px; padding:8px 11px} .cel-head h2{font-size:17px} }
+  .cel-head h2 svg{color:var(--green)}
+  .cel-add{flex:none; display:flex; align-items:center; gap:5px; border:0; border-radius:999px; background:var(--green); color:#fff; font-weight:700; font-size:14px; padding:9px 14px}
+  @media (prefers-color-scheme: dark){ .cel-add{color:#0d1512} }
+  .cel-notice{margin-top:12px}
+  .cel-today{margin-top:12px; background:var(--amber-soft); border:1px solid var(--amber); border-radius:var(--radius); padding:14px}
+  .cel-today p{margin:0}
+  .cel-today .ct-title{font-weight:800}
+  .cel-form{margin-top:12px}
+  form.cel{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  form.cel .full{grid-column:1/-1}
+  @media (max-width:480px){ form.cel{grid-template-columns:1fr} }
+  .cel-filters{display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 12px}
+  .cel-filters button{border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:7px 14px; font-weight:600; font-size:14px}
+  .cel-filters button.active{background:var(--green); border-color:var(--green); color:#fff}
+  @media (prefers-color-scheme: dark){ .cel-filters button.active{color:#0d1512} }
+  .cel-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
+  .cel-item{display:flex; gap:12px; align-items:flex-start; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px}
+  .cel-item.is-today{border-color:var(--amber); background:var(--amber-soft)}
+  .cel-item.passed{opacity:.6}
+  .cel-icon{flex:none; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--surface2); color:var(--muted)}
+  .cel-icon.soon{background:var(--green); color:#fff}
+  .cel-icon.today{background:#f5b921; color:#4a3200}
+  @media (prefers-color-scheme: dark){ .cel-icon.soon{color:#0d1512} }
+  .cel-body{flex:1; min-width:0}
+  .cel-title-row{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
+  .cel-title{font-weight:700; line-height:1.3; min-width:0}
+  .cel-badges{flex:none; display:flex; gap:4px}
+  .cel-badge{border-radius:999px; padding:2px 9px; font-size:12px; font-weight:700}
+  .cel-badge.cz{background:var(--red-soft); color:var(--red)}
+  .cel-badge.mn{background:var(--blue-soft); color:var(--blue)}
+  .cel-badge.general{background:var(--amber-soft); color:var(--amber)}
+  .cel-badge.own{background:var(--green-soft); color:var(--green)}
+  .cel-sub{color:var(--muted); font-size:14px; margin:2px 0 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .cel-note{color:var(--muted); font-size:14px; margin:2px 0 0}
+  .cel-meta{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:7px 0 0; font-size:14px}
+  .cel-date{color:var(--muted)}
+  .cel-count{border-radius:999px; padding:2px 10px; font-size:12px; font-weight:800; background:var(--surface2); color:var(--muted)}
+  .cel-count.today{background:#f5b921; color:#4a3200}
+  .cel-count.soon{background:var(--green); color:#fff}
+  .cel-count.month{border:1px solid var(--green); color:var(--green); background:transparent}
+  @media (prefers-color-scheme: dark){ .cel-count.soon{color:#0d1512} }
+  .cel-remind{display:flex; align-items:center; gap:4px; font-size:12px; font-weight:700; color:var(--amber)}
+  .cel-actions{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+  .cel-actions .btn{display:flex; align-items:center; gap:5px}
+  .cel-delete-confirm{background:var(--red); border-color:var(--red); color:#fff}
+  @media (prefers-color-scheme: dark){ .cel-delete-confirm{color:#2b0d0b} }
+  .cel-showall{width:100%; margin-top:12px; display:flex; align-items:center; justify-content:center; gap:6px; padding:11px}
+  .cel-foot{color:var(--muted); font-size:12px; line-height:1.55; margin:16px 0 18px}
   /* Widget */
   #widget{display:none}
   html[data-hatch-view="widget"] #app{display:none}
@@ -218,17 +310,123 @@
 
 <!-- ============ APP ============ -->
 <main id="app" class="wrap">
+  <div class="boot-loading" id="bootLoading">Ачаалж байна…</div>
   <div class="switcher" role="tablist" aria-label="Хэсэг солих">
-    <button id="tabExp" class="active" onclick="showMain('exp')">
+    <button id="tabHome" class="active" onclick="showMain('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="2.6"/><path d="M7.5 1.8v1.6M1.8 7.5h1.6M3.5 3.5l1.1 1.1M11.5 3.5l-1.1 1.1"/><path d="M10 21h7.3a4 4 0 0 0 .7-7.94A5.5 5.5 0 0 0 7.4 15 3.6 3.6 0 0 0 10 21Z"/></svg>
+      Өнөөдөр
+    </button>
+    <button id="tabExp" onclick="showMain('exp')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2"/></svg>
-      Зардал ба орлого
+      Зардал
     </button>
     <button id="tabLang" onclick="showMain('lang')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
       Хэл сурах
     </button>
   </div>
-  <p class="saved-note">Таны зардал, орлого, хичээл, даалгавар энэ төхөөрөмжийн браузер дээр хадгалагдана — линкээ дахин нээхэд хэвээрээ байна.</p>
+  <p class="saved-note">Таны зардал, орлого, баярын өдрүүд, хичээл, даалгавар энэ төхөөрөмжийн браузер дээр хадгалагдана — линкээ дахин нээхэд хэвээрээ байна.</p>
+
+  <!-- ======== HOME VIEW: WEATHER + CELEBRATIONS ======== -->
+  <section id="viewHome">
+    <p class="home-greet" id="homeGreeting">Өнөөдөр</p>
+    <p class="home-date" id="homeDateLine"></p>
+
+    <section class="weather-card" aria-label="Цаг агаар" id="weatherCard">
+      <div class="weather-main">
+        <div class="weather-head">
+          <p class="weather-place">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            Kutná Hora <span class="wp-sub">· цаг агаар</span>
+          </p>
+          <button type="button" class="weather-refresh" id="btnWeatherRefresh" onclick="fetchWeather(true)" aria-label="Цаг агаарыг шинэчлэх">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
+        </div>
+        <div id="weatherBody">
+          <div class="weather-state"><p>Цаг агаар уншиж байна…</p></div>
+        </div>
+      </div>
+      <div id="weatherForecast"></div>
+    </section>
+
+    <section aria-label="Баярын өдрүүд">
+      <div class="cel-head">
+        <h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M12 18s-2.5-1.6-2.5-3.2A1.6 1.6 0 0 1 12 13.4a1.6 1.6 0 0 1 2.5 1.4C14.5 16.4 12 18 12 18Z"/></svg>
+          Баярын өдрүүд
+        </h2>
+        <button type="button" class="cel-add" id="btnCelAdd" onclick="toggleCelebrationForm()" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Өөрийн өдөр нэмэх
+        </button>
+      </div>
+
+      <div id="celNotice"></div>
+      <div id="celToday"></div>
+
+      <div class="card cel-form hidden" id="celFormCard">
+        <h3 id="celFormTitle">Өөрийн баярын өдөр нэмэх</h3>
+        <p class="muted" style="margin-top:0">Гэр бүлийн төрсөн өдөр, хуримын ойн өдөр гэх мэт өдрөө нэмбэл баяр ойртох тусам энд дээшилж харагдана. Өдрүүд тань энэ төхөөрөмж дээр хадгалагдаж, нөөц файлд орно.</p>
+        <form class="cel" id="celForm" onsubmit="return saveCelebration(event)">
+          <div class="full">
+            <label class="f" for="celTitle">Өдрийн нэр</label>
+            <input id="celTitle" type="text" aria-label="Өдрийн нэр" placeholder="Ж: Хакугийн төрсөн өдөр" autocomplete="off" />
+          </div>
+          <div>
+            <label class="f" for="celKind">Төрөл</label>
+            <select id="celKind" aria-label="Төрөл">
+              <option value="birthday">Төрсөн өдөр</option>
+              <option value="anniversary">Ойн өдөр</option>
+              <option value="other">Бусад баяр</option>
+            </select>
+          </div>
+          <div>
+            <label class="f" for="celDate">Огноо</label>
+            <input id="celDate" type="date" aria-label="Огноо" />
+            <p class="muted" style="margin:4px 0 0; font-size:12px">Төрсөн өдөр бол төрсөн онтой нь оруулбал нас нь харагдана.</p>
+          </div>
+          <div>
+            <label class="f" for="celRemind">Хэд хоногийн өмнөөс сануулах вэ?</label>
+            <select id="celRemind" aria-label="Хэд хоногийн өмнөөс сануулах вэ?">
+              <option value="0">Зөвхөн тухайн өдөр</option>
+              <option value="1">1 хоногийн өмнө</option>
+              <option value="3">3 хоногийн өмнө</option>
+              <option value="7" selected>7 хоногийн өмнө</option>
+              <option value="14">14 хоногийн өмнө</option>
+              <option value="30">30 хоногийн өмнө</option>
+            </select>
+          </div>
+          <div>
+            <label class="f" for="celNote">Тэмдэглэл (заавал биш)</label>
+            <input id="celNote" type="text" aria-label="Тэмдэглэл" placeholder="Ж: Цэцэг, бэлэг бэлдэх" autocomplete="off" />
+          </div>
+          <div class="full row">
+            <button type="button" class="toggle-btn active" id="btnCelRepeat" aria-pressed="true" onclick="toggleCelebrationRepeat()">↻ Жил бүр давтагдана ✓</button>
+          </div>
+          <div class="full" id="celFormError"></div>
+          <div class="full row">
+            <button type="submit" class="btn primary grow" id="btnCelSave">Нэмэх</button>
+            <button type="button" class="btn" onclick="closeCelebrationForm()">Болих</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="cel-filters" role="group" aria-label="Баярын өдрүүдийг шүүх" id="celFilters">
+        <button type="button" data-cel-filter="all" class="active" onclick="setCelebrationFilter('all')">Бүгд</button>
+        <button type="button" data-cel-filter="today" onclick="setCelebrationFilter('today')">Өнөөдөр</button>
+        <button type="button" data-cel-filter="week" onclick="setCelebrationFilter('week')">7 хоног</button>
+        <button type="button" data-cel-filter="month" onclick="setCelebrationFilter('month')">30 хоног</button>
+        <button type="button" data-cel-filter="own" onclick="setCelebrationFilter('own')">Миний өдрүүд<span id="celOwnCount"></span></button>
+        <button type="button" data-cel-filter="cz" onclick="setCelebrationFilter('cz')">Чех</button>
+        <button type="button" data-cel-filter="mn" onclick="setCelebrationFilter('mn')">Монгол</button>
+      </div>
+
+      <div id="celListWrap"></div>
+      <div id="celShowAllWrap"></div>
+
+      <p class="cel-foot">Чех, Монголын албан ёсны баярын өдрүүдийг оруулсан. Цагаан сар, Бурхан багшийн өдөр, Чингис хааны өдрийн огноо жил бүр өөрчлөгддөг тул ойртох үед албан ёсны хуанлигаар дахин шалгаарай.</p>
+    </section>
 
   <!-- ======== ADD SHORTCUT / INSTALL ======== -->
   <div class="card install-card" id="installCard">
@@ -251,9 +449,10 @@
     </div>
     <p class="install-done hidden" id="installDone" style="margin:12px 0 0">Аль хэдийн дэлгэц рүү нэмсэн байна ✓ — одоо та апп шиг нээж байна.</p>
   </div>
+  </section>
 
   <!-- ======== EXPENSE VIEW ======== -->
-  <section id="viewExp">
+  <section id="viewExp" class="hidden">
     <div id="backupReminder"></div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
@@ -400,7 +599,7 @@
       </div>
       <input type="file" id="backupFile" accept=".json,application/json" class="hidden" onchange="onBackupFileChosen(event)" />
       <div id="restoreConfirm" class="hidden" style="margin-top:12px; background:var(--amber-soft); border-radius:12px; padding:12px 14px">
-        <p style="margin:0 0 10px"><b>Итгэлтэй байна уу?</b> Сэргээвэл одоогийн зардал, орлого, төсөв, хичээлийн явц энэ нөөц файлынхаар бүрэн солигдоно.</p>
+        <p style="margin:0 0 10px"><b>Итгэлтэй байна уу?</b> Сэргээвэл одоогийн зардал, орлого, төсөв, баярын өдрүүд, хичээлийн явц энэ нөөц файлынхаар бүрэн солигдоно.</p>
         <div class="row">
           <button class="btn primary" onclick="confirmRestore()">Тийм, сэргээх</button>
           <button class="btn" onclick="cancelRestore()">Болих</button>
@@ -501,6 +700,15 @@
   </section>
 </main>
 
+<script>
+/* Watchdog: if the main script fails to boot, say so instead of a blank page. */
+window.__nestlyBooted = false;
+setTimeout(function(){
+  if(window.__nestlyBooted) return;
+  var el = document.getElementById('bootLoading');
+  if(el) el.innerHTML = 'Апп ачаалагдаж чадсангүй. Хуудсаа дахин ачаалаад үзээрэй.<br><button class="btn primary" style="margin-top:12px" onclick="location.reload()">Дахин ачаалах</button>';
+}, 8000);
+</script>
 <script>
 /* ================= DATA ================= */
 var CATS = [
@@ -708,6 +916,10 @@ var backupMeta = (_saved.backupMeta && typeof _saved.backupMeta === 'object' && 
 if(typeof backupMeta.lastBackupAt !== 'string') backupMeta.lastBackupAt = null;
 if(typeof backupMeta.entriesAtBackup !== 'number') backupMeta.entriesAtBackup = 0;
 if(typeof backupMeta.dismissedUntil !== 'number') backupMeta.dismissedUntil = null;
+var celebrations = sanitizeCelebrations(_saved.celebrations);
+var nextCelebrationId = (typeof _saved.nextCelebrationId === 'number' && _saved.nextCelebrationId > 0)
+  ? _saved.nextCelebrationId
+  : (celebrations.length ? Math.max.apply(null, celebrations.map(function(c){ return c.id || 0; })) + 1 : 1);
 var editingRecurringId = null;
 var expenseRecurring = false;
 var quizState = null;
@@ -721,7 +933,8 @@ function saveState(){
       expenses: expenses, incomes: incomes, budget: budget, nextId: nextId, nextIncId: nextIncId, uiLang: uiLang, learnLang: learnLang,
       curLevel: curLevel, completed: completed, testHistory: testHistory,
       dailyStore: dailyStore, newAssignStore: newAssignStore,
-      recurring: recurring, nextRecurringId: nextRecurringId, backupMeta: backupMeta
+      recurring: recurring, nextRecurringId: nextRecurringId, backupMeta: backupMeta,
+      celebrations: celebrations, nextCelebrationId: nextCelebrationId
     }));
   } catch(e){}
 }
@@ -733,7 +946,8 @@ function backupStateData(){
     expenses: expenses, incomes: incomes, budget: budget, nextId: nextId, nextIncId: nextIncId,
     uiLang: uiLang, learnLang: learnLang, curLevel: curLevel, completed: completed,
     testHistory: testHistory, dailyStore: dailyStore, newAssignStore: newAssignStore,
-    recurring: recurring, nextRecurringId: nextRecurringId, backupMeta: backupMeta
+    recurring: recurring, nextRecurringId: nextRecurringId, backupMeta: backupMeta,
+    celebrations: celebrations, nextCelebrationId: nextCelebrationId
   };
 }
 function showBackupMsg(msg, ok){
@@ -818,6 +1032,8 @@ function confirmRestore(){
   if(typeof backupMeta.lastBackupAt !== 'string') backupMeta.lastBackupAt = null;
   if(typeof backupMeta.entriesAtBackup !== 'number') backupMeta.entriesAtBackup = 0;
   if(typeof backupMeta.dismissedUntil !== 'number') backupMeta.dismissedUntil = null;
+  celebrations = sanitizeCelebrations(d.celebrations);
+  nextCelebrationId = (typeof d.nextCelebrationId === 'number' && d.nextCelebrationId > 0) ? d.nextCelebrationId : (celebrations.length ? Math.max.apply(null, celebrations.map(function(c){ return c.id || 0; })) + 1 : 1);
   editingId = null; editingIncId = null; editingRecurringId = null;
   setExpenseRecurring(false);
   var rf = $('recForm'); if(rf) rf.reset();
@@ -838,6 +1054,9 @@ function confirmRestore(){
   renderExpenses();
   setLearnLang(learnLang);
   renderProgress();
+  celFilter = 'all'; celShowAll = false; celConfirmDeleteId = null; celNoticeText = '';
+  closeCelebrationForm();
+  renderCelebrations();
   showBackupMsg('Сэргээлт амжилттай боллоо — таны өгөгдөл шинэчлэгдлээ.', true);
 }
 
@@ -849,10 +1068,13 @@ function dayOfYear(){ var d=new Date(); return Math.floor((d - new Date(d.getFul
 
 /* ================= MAIN TABS ================= */
 function showMain(which){
+  $('viewHome').classList.toggle('hidden', which!=='home');
   $('viewExp').classList.toggle('hidden', which!=='exp');
   $('viewLang').classList.toggle('hidden', which!=='lang');
+  $('tabHome').classList.toggle('active', which==='home');
   $('tabExp').classList.toggle('active', which==='exp');
   $('tabLang').classList.toggle('active', which==='lang');
+  if(which === 'home'){ renderHomeHeader(); renderCelebrations(); }
 }
 
 /* ================= EXPENSES ================= */
@@ -1656,6 +1878,722 @@ function startWeekly(){
   });
 }
 
+/* ================= ӨНӨӨДӨР: ЦАГ АГААР + БАЯРЫН ӨДРҮҮД ================= */
+var MN_WEEKDAYS = ['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'];
+var MN_WEEKDAYS_SHORT = ['Ня','Да','Мя','Лх','Пү','Ба','Бя'];
+var ICON_PATHS = {
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
+  cloudSun:'<circle cx="7.5" cy="7.5" r="2.6"/><path d="M7.5 1.8v1.6M1.8 7.5h1.6M3.5 3.5l1.1 1.1M11.5 3.5l-1.1 1.1"/><path d="M10 21h7.3a4 4 0 0 0 .7-7.94A5.5 5.5 0 0 0 7.4 15 3.6 3.6 0 0 0 10 21Z"/>',
+  cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+  cloudRain:'<path d="M20 15.6A4.5 4.5 0 0 0 17.5 7h-1.8A7 7 0 1 0 4 14.4"/><path d="M8 18v3M12 17v3M16 18v3"/>',
+  cloudDrizzle:'<path d="M20 15.6A4.5 4.5 0 0 0 17.5 7h-1.8A7 7 0 1 0 4 14.4"/><path d="M8 18.5h.01M12 17.5h.01M16 18.5h.01M10 21h.01M14 21h.01"/>',
+  cloudSnow:'<path d="M20 15.6A4.5 4.5 0 0 0 17.5 7h-1.8A7 7 0 1 0 4 14.4"/><path d="M8 18h.01M12 20h.01M16 18h.01M10 21.5h.01M14 21.5h.01"/>',
+  cloudLightning:'<path d="M20 15.6A4.5 4.5 0 0 0 17.5 7h-1.8A7 7 0 1 0 4 14.4"/><path d="M13 15l-3 4.5h4L11 24"/>',
+  cloudFog:'<path d="M18.5 16H9a6 6 0 1 1 5.8-7.6h1.7a4 4 0 0 1 2 7.6Z"/><path d="M5 20h14M7 23h10"/>',
+  umbrella:'<path d="M12 2.5a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9Z"/><path d="M12 11.5V18a3 3 0 0 0 6 0"/>',
+  droplets:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>',
+  wind:'<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>',
+  sunrise:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V3M8.5 5.5 12 2l3.5 3.5"/><path d="M2 22h20M4 18h2M18 18h2"/>',
+  sunset:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 3v6M8.5 6.5 12 10l3.5-3.5"/><path d="M2 22h20M4 18h2M18 18h2"/>',
+  cake:'<path d="M4 21h16M5 21v-5.5A1.5 1.5 0 0 1 6.5 14h11A1.5 1.5 0 0 1 19 15.5V21"/><path d="M5 17.2c1.5 1.1 3 1.1 4.5 0s3-1.1 4.5 0 3 1.1 5 0"/><path d="M12 10.5V7M12 4h.01"/>',
+  heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
+  sparkles:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/>',
+  pencil:'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+  trash:'<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  chevronDown:'<path d="m6 9 6 6 6-6"/>',
+  chevronUp:'<path d="m18 15-6-6-6 6"/>'
+};
+function wxIcon(name, size){
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICON_PATHS[name]||ICON_PATHS.cloudSun)+'</svg>';
+}
+function renderHomeHeader(){
+  var now = new Date();
+  var hour = now.getHours();
+  var greeting = hour < 6 ? 'Шөнийн мэнд' : hour < 12 ? 'Өглөөний мэнд' : hour < 18 ? 'Өдрийн мэнд' : 'Оройн мэнд';
+  var g = $('homeGreeting'); if(g) g.textContent = greeting;
+  var d = $('homeDateLine');
+  if(d) d.textContent = now.getFullYear() + ' оны ' + (now.getMonth()+1) + '-р сарын ' + now.getDate() + ' · ' + MN_WEEKDAYS[now.getDay()] + ' гараг';
+}
+
+/* ---- Цаг агаар: Open-Meteo (үндсэн), MET Norway (нөөц) ---- */
+var weatherState = {data:null, fetching:false, failed:false, staleNote:false};
+function wxTemp(v){ return (v === null || v === undefined || isNaN(v)) ? '—' : Math.round(v) + '°'; }
+function wxClock(date){
+  return String(date.getHours()).padStart(2,'0') + ':' + String(date.getMinutes()).padStart(2,'0');
+}
+function wxCompass(deg){
+  if(deg === null || deg === undefined || isNaN(deg)) return '';
+  var dirs = ['Хойд','Зүүн хойд','Зүүн','Зүүн өмнөд','Өмнөд','Баруун өмнөд','Баруун','Баруун хойд'];
+  return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+}
+function wxClothingHint(w){
+  var temp = (w.feels !== null && w.feels !== undefined) ? w.feels : w.temp;
+  if(temp === null || temp === undefined || isNaN(temp)) return null;
+  var rainy = (w.precipProb !== null && w.precipProb >= 50)
+    || w.icon === 'cloudRain' || w.icon === 'cloudDrizzle' || w.icon === 'cloudSnow' || w.icon === 'cloudLightning';
+  var hint;
+  if(temp <= -5) hint = 'Маш хүйтэн байна — зузаан хүрэм, малгай, бээлий өмсөөрэй.';
+  else if(temp <= 3) hint = 'Хүйтэн байна — дулаан хүрэм өмсөөрэй.';
+  else if(temp <= 10) hint = 'Сэрүүхэн байна — хүрэм, давхар хувцас тохиромжтой.';
+  else if(temp <= 18) hint = 'Зөөлөн сэрүүн — хөнгөн хүрэм аваад гараарай.';
+  else if(temp <= 26) hint = 'Дулаан, таатай өдөр байна.';
+  else hint = 'Халуун байна — ус сайн ууж, нарнаас хамгаалаарай.';
+  if(rainy) hint += ' Шүхэр авахаа бүү мартаарай.';
+  return hint;
+}
+function wxCodeInfo(code, isDay){
+  var map = {
+    0:['Цэлмэг, нартай','sun'], 1:['Голдуу цэлмэг','cloudSun'], 2:['Хэсэгчлэн үүлэрхэг','cloudSun'],
+    3:['Үүлэрхэг','cloud'], 45:['Манантай','cloudFog'], 48:['Манантай','cloudFog'],
+    51:['Зөөлөн бороотой','cloudDrizzle'], 53:['Зөөлөн бороотой','cloudDrizzle'], 55:['Зөөлөн бороотой','cloudDrizzle'],
+    56:['Мөсөн бороотой','cloudDrizzle'], 57:['Мөсөн бороотой','cloudDrizzle'],
+    61:['Бага зэрэг бороотой','cloudRain'], 63:['Бороотой','cloudRain'], 65:['Хүчтэй бороотой','cloudRain'],
+    66:['Мөсөн бороотой','cloudRain'], 67:['Мөсөн бороотой','cloudRain'],
+    71:['Бага зэрэг цастай','cloudSnow'], 73:['Цастай','cloudSnow'], 75:['Их цастай','cloudSnow'],
+    77:['Цасан ширхэгтэй','cloudSnow'],
+    80:['Бороон шиврээтэй','cloudRain'], 81:['Бороон шиврээтэй','cloudRain'], 82:['Хүчтэй бороон шиврээтэй','cloudRain'],
+    85:['Цасан шиврээтэй','cloudSnow'], 86:['Цасан шуургатай','cloudSnow'],
+    95:['Аадар бороо, цахилгаантай','cloudLightning'], 96:['Мөндөртэй аадар','cloudLightning'], 99:['Мөндөртэй аадар','cloudLightning']
+  };
+  var info = map[code] || ['Цаг агаар','cloudSun'];
+  if(isDay === 0 && (code === 0 || code === 1)) return ['Цэлмэг шөнө','moon'];
+  return info;
+}
+function fetchJsonWithTimeout(url, ms){
+  var opts = {};
+  var timer = null;
+  if(typeof AbortController !== 'undefined'){
+    var ctrl = new AbortController();
+    opts.signal = ctrl.signal;
+    timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, ms || 12000);
+  }
+  return fetch(url, opts).then(function(res){
+    if(timer) clearTimeout(timer);
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }, function(err){
+    if(timer) clearTimeout(timer);
+    throw err;
+  });
+}
+function fetchOpenMeteo(){
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=49.9492&longitude=15.2664'
+    + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m'
+    + '&hourly=precipitation_probability'
+    + '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max'
+    + '&timezone=Europe%2FPrague&forecast_days=5';
+  return fetchJsonWithTimeout(url).then(function(j){
+    if(!j || !j.current || typeof j.current.temperature_2m !== 'number' || !j.daily || !j.daily.time) throw new Error('bad weather data');
+    var cur = j.current, daily = j.daily;
+    var info = wxCodeInfo(cur.weather_code, cur.is_day);
+    var precipProb = null;
+    if(j.hourly && j.hourly.time && j.hourly.precipitation_probability){
+      var hourKey = String(cur.time || '').slice(0, 13);
+      for(var i=0;i<j.hourly.time.length;i++){
+        if(String(j.hourly.time[i]).slice(0, 13) === hourKey){ precipProb = j.hourly.precipitation_probability[i]; break; }
+      }
+    }
+    if((precipProb === null || precipProb === undefined) && daily.precipitation_probability_max) precipProb = daily.precipitation_probability_max[0];
+    var forecast = [];
+    for(var d=0; d<Math.min(5, daily.time.length); d++){
+      var parts = String(daily.time[d]).split('-');
+      var fdate = new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2]));
+      var finfo = wxCodeInfo(daily.weather_code ? daily.weather_code[d] : null, 1);
+      forecast.push({
+        date:fdate, desc:finfo[0], icon:finfo[1],
+        high:daily.temperature_2m_max ? daily.temperature_2m_max[d] : null,
+        low:daily.temperature_2m_min ? daily.temperature_2m_min[d] : null,
+        precipProb:daily.precipitation_probability_max ? daily.precipitation_probability_max[d] : null
+      });
+    }
+    return {
+      temp:cur.temperature_2m, feels:cur.apparent_temperature, desc:info[0], icon:info[1],
+      humidity:cur.relative_humidity_2m, windKmh:cur.wind_speed_10m, windDir:cur.wind_direction_10m,
+      precipProb:(precipProb === undefined ? null : precipProb), precipMm:null,
+      high:daily.temperature_2m_max ? daily.temperature_2m_max[0] : null,
+      low:daily.temperature_2m_min ? daily.temperature_2m_min[0] : null,
+      sunrise:daily.sunrise ? String(daily.sunrise[0]).slice(11, 16) : null,
+      sunset:daily.sunset ? String(daily.sunset[0]).slice(11, 16) : null,
+      forecast:forecast, fetchedAt:new Date(), source:'Open-Meteo'
+    };
+  });
+}
+function metSymbolInfo(symbol){
+  var s = String(symbol || '').replace(/_(day|night|polartwilight)$/, '');
+  if(s === 'clearsky') return ['Цэлмэг, нартай','sun'];
+  if(s === 'fair') return ['Голдуу цэлмэг','cloudSun'];
+  if(s === 'partlycloudy') return ['Хэсэгчлэн үүлэрхэг','cloudSun'];
+  if(s === 'cloudy') return ['Үүлэрхэг','cloud'];
+  if(s === 'fog') return ['Манантай','cloudFog'];
+  if(s.indexOf('thunder') !== -1) return ['Аадар бороо, цахилгаантай','cloudLightning'];
+  if(s.indexOf('snow') !== -1 && s.indexOf('rain') === -1) return ['Цастай','cloudSnow'];
+  if(s.indexOf('sleet') !== -1) return ['Мөсөн бороотой','cloudRain'];
+  if(s.indexOf('heavyrain') !== -1) return ['Хүчтэй бороотой','cloudRain'];
+  if(s.indexOf('lightrain') !== -1) return ['Бага зэрэг бороотой','cloudRain'];
+  if(s.indexOf('rain') !== -1) return ['Бороотой','cloudRain'];
+  return ['Цаг агаар','cloudSun'];
+}
+function pragueDateKey(date){
+  try {
+    return new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Prague', year:'numeric', month:'2-digit', day:'2-digit'}).format(date);
+  } catch(e){
+    return date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0') + '-' + String(date.getDate()).padStart(2,'0');
+  }
+}
+function pragueClock(iso){
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return null;
+  try {
+    return new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Prague', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).format(d);
+  } catch(e){ return wxClock(d); }
+}
+function fetchMetNorway(){
+  var lat = '49.9492', lon = '15.2664';
+  var forecastUrl = 'https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=' + lat + '&lon=' + lon;
+  var sunUrl = 'https://api.met.no/weatherapi/sunrise/3.0/sun?lat=' + lat + '&lon=' + lon + '&date=' + pragueDateKey(new Date());
+  return Promise.all([
+    fetchJsonWithTimeout(forecastUrl),
+    fetchJsonWithTimeout(sunUrl).catch(function(){ return null; })
+  ]).then(function(results){
+    var j = results[0], sun = results[1];
+    var series = j && j.properties && j.properties.timeseries;
+    if(!series || !series.length) throw new Error('bad weather data');
+    var now = Date.now();
+    var curEntry = series[0];
+    for(var i=0;i<series.length;i++){
+      if(new Date(series[i].time).getTime() <= now + 30*60000) curEntry = series[i];
+      else break;
+    }
+    var det = (curEntry.data && curEntry.data.instant && curEntry.data.instant.details) || {};
+    if(typeof det.air_temperature !== 'number') throw new Error('bad weather data');
+    var symbol = '';
+    ['next_1_hours','next_6_hours','next_12_hours'].forEach(function(k){
+      if(!symbol && curEntry.data[k] && curEntry.data[k].summary) symbol = curEntry.data[k].summary.symbol_code || '';
+    });
+    var info = metSymbolInfo(symbol);
+    /* Өдрөөр бүлэглэх (Прагийн цагаар) */
+    var byDay = {}, order = [];
+    series.forEach(function(entry){
+      var t = new Date(entry.time);
+      var key = pragueDateKey(t);
+      if(!byDay[key]){ byDay[key] = {key:key, high:-Infinity, low:Infinity, symbol:'', precipMm:0, hasPrecip:false}; order.push(key); }
+      var g = byDay[key];
+      var d2 = (entry.data && entry.data.instant && entry.data.instant.details) || {};
+      if(typeof d2.air_temperature === 'number'){
+        if(d2.air_temperature > g.high) g.high = d2.air_temperature;
+        if(d2.air_temperature < g.low) g.low = d2.air_temperature;
+      }
+      var n6 = entry.data && entry.data.next_6_hours;
+      if(n6 && n6.details){
+        if(typeof n6.details.air_temperature_max === 'number' && n6.details.air_temperature_max > g.high) g.high = n6.details.air_temperature_max;
+        if(typeof n6.details.air_temperature_min === 'number' && n6.details.air_temperature_min < g.low) g.low = n6.details.air_temperature_min;
+        if(t.getUTCHours() % 6 === 0 && typeof n6.details.precipitation_amount === 'number'){
+          g.precipMm += n6.details.precipitation_amount; g.hasPrecip = true;
+        }
+      }
+      var utcH = t.getUTCHours();
+      if(!g.symbol && utcH >= 9 && utcH <= 13){
+        ['next_6_hours','next_12_hours','next_1_hours'].forEach(function(k){
+          if(!g.symbol && entry.data[k] && entry.data[k].summary) g.symbol = entry.data[k].summary.symbol_code || '';
+        });
+      }
+    });
+    var todayKey = pragueDateKey(new Date());
+    var dayKeys = order.filter(function(k){ return k >= todayKey; }).slice(0, 5);
+    var forecast = dayKeys.map(function(key){
+      var g = byDay[key];
+      var parts = key.split('-');
+      var finfo = metSymbolInfo(g.symbol);
+      return {
+        date:new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2])),
+        desc:finfo[0], icon:finfo[1],
+        high:(g.high === -Infinity ? null : g.high), low:(g.low === Infinity ? null : g.low),
+        precipProb:null
+      };
+    });
+    var todayGroup = byDay[todayKey];
+    var sunrise = null, sunset = null;
+    if(sun && sun.properties){
+      if(sun.properties.sunrise && sun.properties.sunrise.time) sunrise = pragueClock(sun.properties.sunrise.time);
+      if(sun.properties.sunset && sun.properties.sunset.time) sunset = pragueClock(sun.properties.sunset.time);
+    }
+    return {
+      temp:det.air_temperature,
+      feels:(typeof det.apparent_air_temperature === 'number' ? det.apparent_air_temperature : null),
+      desc:info[0], icon:info[1],
+      humidity:det.relative_humidity,
+      windKmh:(typeof det.wind_speed === 'number' ? det.wind_speed * 3.6 : null),
+      windDir:det.wind_from_direction,
+      precipProb:null,
+      precipMm:(todayGroup && todayGroup.hasPrecip ? Math.round(todayGroup.precipMm * 10) / 10 : null),
+      high:forecast.length ? forecast[0].high : null,
+      low:forecast.length ? forecast[0].low : null,
+      sunrise:sunrise, sunset:sunset,
+      forecast:forecast, fetchedAt:new Date(), source:'MET Norway'
+    };
+  });
+}
+function renderWeather(){
+  var body = $('weatherBody'); if(!body) return;
+  var fc = $('weatherForecast');
+  var btn = $('btnWeatherRefresh');
+  if(btn){
+    btn.disabled = weatherState.fetching;
+    btn.innerHTML = '<span class="' + (weatherState.fetching ? 'spin' : '') + '" style="display:flex">'
+      + '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></span>';
+  }
+  var w = weatherState.data;
+  if(!w){
+    if(fc) fc.innerHTML = '';
+    if(weatherState.failed && !weatherState.fetching){
+      body.innerHTML = '<div class="weather-state">' + wxIcon('cloudSun', 36)
+        + '<p><b>Цаг агаарын мэдээлэл одоогоор алга байна.</b></p>'
+        + '<p class="ws-sub">Интернэт холболтоо шалгаад дахин оролдоорой.</p>'
+        + '<button type="button" class="weather-retry" onclick="fetchWeather(true)">Дахин оролдох</button></div>';
+    } else {
+      body.innerHTML = '<div class="weather-state"><p>Цаг агаар уншиж байна…</p></div>';
+    }
+    return;
+  }
+  var details = '';
+  if(w.precipProb !== null && w.precipProb !== undefined){
+    details += '<div class="wd">' + wxIcon('umbrella', 16) + '<span>Бороо ' + Math.round(w.precipProb) + '%</span></div>';
+  } else if(w.precipMm !== null && w.precipMm !== undefined){
+    details += '<div class="wd">' + wxIcon('umbrella', 16) + '<span>Хур тунадас ~' + w.precipMm + ' мм</span></div>';
+  }
+  if(w.humidity !== null && w.humidity !== undefined){
+    details += '<div class="wd">' + wxIcon('droplets', 16) + '<span>Чийгшил ' + Math.round(w.humidity) + '%</span></div>';
+  }
+  if(w.windKmh !== null && w.windKmh !== undefined){
+    var compass = wxCompass(w.windDir);
+    details += '<div class="wd">' + wxIcon('wind', 16) + '<span>Салхи ' + Math.round(w.windKmh) + ' км/ц' + (compass ? ' · ' + esc(compass) : '') + '</span></div>';
+  }
+  if(w.sunrise || w.sunset){
+    details += '<div class="wd">' + wxIcon('sunrise', 16) + '<span>' + esc(w.sunrise || '—') + ' · ' + esc(w.sunset || '—') + '</span></div>';
+  }
+  var hint = wxClothingHint(w);
+  var subParts = [];
+  if(w.feels !== null && w.feels !== undefined) subParts.push('Мэдрэгдэх нь ' + wxTemp(w.feels));
+  if(w.high !== null && w.high !== undefined && w.low !== null && w.low !== undefined) subParts.push('Өдөр ' + wxTemp(w.high) + ' / Шөнө ' + wxTemp(w.low));
+  body.innerHTML = '<div class="weather-now"><div class="weather-temp">' + wxTemp(w.temp) + '</div>'
+    + '<div style="min-width:0"><p class="weather-desc">' + wxIcon(w.icon, 26) + '<span>' + esc(w.desc) + '</span></p>'
+    + (subParts.length ? '<p class="weather-sub">' + esc(subParts.join(' · ')) + '</p>' : '')
+    + '<p class="weather-updated">Шинэчилсэн: ' + wxClock(w.fetchedAt) + ' · ' + esc(w.source)
+    + (weatherState.staleNote ? ' · шинэчилж чадсангүй, хуучин мэдээлэл' : '') + '</p></div></div>'
+    + (details ? '<div class="weather-details">' + details + '</div>' : '')
+    + (hint ? '<p class="weather-hint">' + esc(hint) + '</p>' : '');
+  if(fc){
+    if(w.forecast && w.forecast.length){
+      var today = new Date(); today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      var items = w.forecast.map(function(day, idx){
+        var diff = Math.round((new Date(day.date.getFullYear(), day.date.getMonth(), day.date.getDate()) - today) / 86400000);
+        var label = diff === 0 ? 'Өнөөдөр' : diff === 1 ? 'Маргааш' : MN_WEEKDAYS_SHORT[day.date.getDay()] + ' ' + day.date.getDate();
+        var precip = (day.precipProb !== null && day.precipProb !== undefined && day.precipProb > 0)
+          ? wxIcon('droplets', 11) + Math.round(day.precipProb) + '%' : '';
+        return '<li><p class="fc-label">' + esc(label) + '</p>'
+          + '<p class="fc-icon" title="' + esc(day.desc) + '">' + wxIcon(day.icon, 22) + '</p>'
+          + '<p class="fc-temp">' + wxTemp(day.high) + '<span class="fc-low"> / ' + wxTemp(day.low) + '</span></p>'
+          + '<p class="fc-precip">' + precip + '</p></li>';
+      }).join('');
+      fc.innerHTML = '<div class="weather-forecast"><ul aria-label="Ойрын өдрүүдийн цаг агаар">' + items + '</ul></div>';
+    } else fc.innerHTML = '';
+  }
+}
+function fetchWeather(force){
+  if(weatherState.fetching) return;
+  if(typeof fetch === 'undefined'){ weatherState.failed = true; renderWeather(); return; }
+  weatherState.fetching = true;
+  renderWeather();
+  fetchOpenMeteo().then(function(data){
+    weatherState.data = data; weatherState.failed = false; weatherState.staleNote = false;
+  }).catch(function(){
+    return fetchMetNorway().then(function(data){
+      weatherState.data = data; weatherState.failed = false; weatherState.staleNote = false;
+    });
+  }).catch(function(){
+    if(weatherState.data) weatherState.staleNote = true;
+    else weatherState.failed = true;
+  }).then(function(){
+    weatherState.fetching = false;
+    renderWeather();
+  });
+}
+
+/* ---- Баярын өдрүүд: Чех + Монголын баяр, өөрийн өдрүүд ---- */
+var CEL_FIXED = [
+  {month:1, day:1, title:'Шинэ жил', subtitle:'Чех улс сэргэсэн өдөр · Nový rok', sources:['cz','mn']},
+  {month:2, day:14, title:'Гэгээн Валентины өдөр', sources:['general']},
+  {month:3, day:8, title:'Олон улсын эмэгтэйчүүдийн өдөр', sources:['mn']},
+  {month:5, day:1, title:'Хөдөлмөрийн өдөр', subtitle:'Svátek práce', sources:['cz']},
+  {month:5, day:8, title:'Ялалтын өдөр', subtitle:'Den vítězství', sources:['cz']},
+  {month:6, day:1, title:'Хүүхдийн баяр', subtitle:'Эх үрсийн баяр', sources:['mn']},
+  {month:7, day:5, title:'Кирилл, Мефодий гэгээнтнүүдийн өдөр', subtitle:'Den Cyrila a Metoděje', sources:['cz']},
+  {month:7, day:6, title:'Ян Хусын өдөр', subtitle:'Den upálení mistra Jana Husa', sources:['cz']},
+  {month:9, day:28, title:'Чех улсын өдөр', subtitle:'Гэгээн Вацлав · Den české státnosti', sources:['cz']},
+  {month:10, day:28, title:'Чехословак улс байгуулагдсан өдөр', subtitle:'Den vzniku československého státu', sources:['cz']},
+  {month:11, day:17, title:'Эрх чөлөө, ардчиллын өдөр', subtitle:'Den boje za svobodu a demokracii', sources:['cz']},
+  {month:11, day:26, title:'Бүгд Найрамдах Улс тунхагласан өдөр', sources:['mn']},
+  {month:12, day:24, title:'Христмасын өмнөх өдөр', subtitle:'Štědrý den', sources:['cz']},
+  {month:12, day:25, title:'Христмас', subtitle:'1. svátek vánoční', sources:['cz']},
+  {month:12, day:26, title:'Гэгээн Стефаны өдөр', subtitle:'2. svátek vánoční', sources:['cz']},
+  {month:12, day:29, title:'Үндэсний эрх чөлөө, тусгаар тогтнолоо сэргээсний өдөр', sources:['mn']},
+  {month:12, day:31, title:'Шинэ жилийн үдэш', sources:['general']}
+];
+/* Монголын билгийн тооллын баярууд: [Цагаан сар, Бурхан багшийн өдөр, Чингис хааны өдөр] */
+var CEL_LUNAR = {
+  2026:['02-18','05-31','11-10'],
+  2027:['02-07','05-20','11-29'],
+  2028:['02-26','06-07','11-17'],
+  2029:['02-14','05-27','11-07'],
+  2030:['02-03','05-17','11-26']
+};
+var CEL_SOURCE_LABELS = {cz:'Чех', mn:'Монгол', general:'Баяр', own:'Миний'};
+var CEL_KIND_LABELS = {birthday:'Төрсөн өдөр', anniversary:'Ойн өдөр', other:'Бусад баяр'};
+var celFilter = 'all';
+var celShowAll = false;
+var celEditingId = null;
+var celRepeatYearly = true;
+var celConfirmDeleteId = null;
+var celNoticeText = '';
+
+function celStartOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function celDaysBetween(from, to){ return Math.round((celStartOfDay(to) - celStartOfDay(from)) / 86400000); }
+function celAddDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function celOccurrence(key, title, sources, start, today, extra){
+  extra = extra || {};
+  var end = extra.end || start;
+  var inside = celDaysBetween(today, start) <= 0 && celDaysBetween(today, end) >= 0;
+  var item = {key:key, title:title, sources:sources, start:start, end:end,
+    daysUntil: inside ? 0 : celDaysBetween(today, start)};
+  Object.keys(extra).forEach(function(k){ item[k] = extra[k]; });
+  return item;
+}
+function celEasterSunday(year){
+  var a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  var d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  var g = Math.floor((b - f + 1) / 3);
+  var h = (19 * a + b - d - g + 15) % 30;
+  var i = Math.floor(c / 4), k = c % 4;
+  var l = (32 + 2 * e + 2 * i - h - k) % 7;
+  var m = Math.floor((a + 11 * h + 22 * l) / 451);
+  var month = Math.floor((h + l - 7 * m + 114) / 31);
+  var day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month - 1, day);
+}
+function celNthWeekday(year, month, weekday, n){
+  var first = new Date(year, month - 1, 1);
+  var shift = (weekday - first.getDay() + 7) % 7;
+  return new Date(year, month - 1, 1 + shift + (n - 1) * 7);
+}
+function celBuiltInsForYear(year, today){
+  var list = [];
+  CEL_FIXED.forEach(function(h){
+    list.push(celOccurrence('fixed-' + h.month + '-' + h.day + '-' + year, h.title, h.sources,
+      new Date(year, h.month - 1, h.day), today, {subtitle:h.subtitle}));
+  });
+  var easter = celEasterSunday(year);
+  list.push(celOccurrence('good-friday-' + year, 'Ариун Баасан гараг', ['cz'], celAddDays(easter, -2), today, {subtitle:'Velký pátek'}));
+  list.push(celOccurrence('easter-monday-' + year, 'Улаан өндөгний баярын Даваа гараг', ['cz'], celAddDays(easter, 1), today, {subtitle:'Velikonoční pondělí'}));
+  list.push(celOccurrence('mothers-day-' + year, 'Ээжүүдийн өдөр', ['general'], celNthWeekday(year, 5, 0, 2), today, {subtitle:'Den matek'}));
+  list.push(celOccurrence('fathers-day-' + year, 'Аавуудын өдөр', ['general'], celNthWeekday(year, 6, 0, 3), today, {subtitle:'Den otců'}));
+  list.push(celOccurrence('naadam-' + year, 'Үндэсний их баяр наадам', ['mn'], new Date(year, 6, 10), today,
+    {end:new Date(year, 6, 15), subtitle:'7-р сарын 10–15'}));
+  var lunar = CEL_LUNAR[year];
+  if(lunar){
+    var tsagaan = new Date(year, Number(lunar[0].slice(0,2)) - 1, Number(lunar[0].slice(3,5)));
+    list.push(celOccurrence('tsagaan-sar-' + year, 'Цагаан сар', ['mn'], tsagaan, today,
+      {end:celAddDays(tsagaan, 2), subtitle:'Шинийн нэгэн'}));
+    list.push(celOccurrence('buddha-day-' + year, 'Бурхан багшийн Их дүйчин өдөр', ['mn'],
+      new Date(year, Number(lunar[1].slice(0,2)) - 1, Number(lunar[1].slice(3,5))), today, {}));
+    list.push(celOccurrence('chinggis-day-' + year, 'Их эзэн Чингис хааны өдөр', ['mn'],
+      new Date(year, Number(lunar[2].slice(0,2)) - 1, Number(lunar[2].slice(3,5))), today, {}));
+  }
+  return list;
+}
+function celUpcomingBuiltIns(today){
+  var year = today.getFullYear();
+  var all = [].concat(celBuiltInsForYear(year - 1, today), celBuiltInsForYear(year, today),
+    celBuiltInsForYear(year + 1, today), celBuiltInsForYear(year + 2, today));
+  var byKey = {};
+  all.forEach(function(item){
+    if(celDaysBetween(today, item.end) < 0) return;
+    var base = item.key.replace(/-\d{4}$/, '');
+    if(!byKey[base] || item.start < byKey[base].start) byKey[base] = item;
+  });
+  return Object.keys(byKey).map(function(k){ return byKey[k]; })
+    .sort(function(a, b){ return a.daysUntil - b.daysUntil || a.start - b.start; });
+}
+function celOwnOccurrence(own, today){
+  var parts = String(own.dateOn).split('-').map(Number);
+  var y = parts[0], m = parts[1], d = parts[2];
+  var original = new Date(y, m - 1, d);
+  var start = original, passed = false;
+  if(own.repeatYearly){
+    start = new Date(today.getFullYear(), m - 1, d);
+    if(m === 2 && d === 29 && start.getMonth() !== 1) start = new Date(today.getFullYear(), 1, 28);
+    if(celDaysBetween(today, start) < 0){
+      start = new Date(today.getFullYear() + 1, m - 1, d);
+      if(m === 2 && d === 29 && start.getMonth() !== 1) start = new Date(today.getFullYear() + 1, 1, 28);
+    }
+  } else if(celDaysBetween(today, original) < 0){
+    passed = true;
+  }
+  var turning = start.getFullYear() - y;
+  return celOccurrence('own-' + own.id, own.title, ['own'], start, today, {
+    ownId:own.id, ownKind:own.kind,
+    turning:(turning > 0 ? turning : undefined),
+    remindDays:own.remindDays, note:own.note || undefined, passed:passed
+  });
+}
+function sanitizeCelebrations(list){
+  if(!Array.isArray(list)) return [];
+  var out = [], seenIds = {};
+  list.forEach(function(row){
+    if(!row || typeof row !== 'object') return;
+    var title = typeof row.title === 'string' ? row.title.trim() : '';
+    var dateOn = typeof row.dateOn === 'string' ? row.dateOn : '';
+    if(!title || !/^\d{4}-\d{2}-\d{2}$/.test(dateOn)) return;
+    var p = dateOn.split('-').map(Number);
+    var check = new Date(p[0], p[1] - 1, p[2]);
+    if(check.getFullYear() !== p[0] || check.getMonth() !== p[1] - 1 || check.getDate() !== p[2]) return;
+    var id = (typeof row.id === 'number' && row.id > 0 && !seenIds[row.id]) ? row.id : null;
+    if(id) seenIds[id] = true;
+    var remind = (typeof row.remindDays === 'number' && !isNaN(row.remindDays)) ? Math.min(30, Math.max(0, Math.round(row.remindDays))) : 7;
+    out.push({
+      id:id, title:title.slice(0, 120),
+      kind:(row.kind === 'birthday' || row.kind === 'anniversary' || row.kind === 'other') ? row.kind : 'other',
+      dateOn:dateOn,
+      repeatYearly:row.repeatYearly !== false,
+      remindDays:remind,
+      note:(typeof row.note === 'string' ? row.note.slice(0, 200) : '')
+    });
+  });
+  var maxId = 0;
+  out.forEach(function(r){ if(r.id && r.id > maxId) maxId = r.id; });
+  out.forEach(function(r){ if(!r.id) r.id = ++maxId; });
+  return out;
+}
+function celDateText(item){
+  function fmt(d){ return (d.getMonth() + 1) + '-р сарын ' + d.getDate(); }
+  var weekday = MN_WEEKDAYS[item.start.getDay()];
+  if(item.end.getTime() !== item.start.getTime()) return fmt(item.start) + ' – ' + fmt(item.end) + ' · ' + weekday + ' гарагаас';
+  return fmt(item.start) + ' · ' + weekday;
+}
+function celCountdownText(item){
+  if(item.passed) return 'Өнгөрсөн';
+  if(item.daysUntil === 0) return 'Өнөөдөр!';
+  if(item.daysUntil === 1) return 'Маргааш';
+  return item.daysUntil + ' өдрийн дараа';
+}
+function celSubtitle(item){
+  if(!item.ownKind) return item.subtitle;
+  var kind = CEL_KIND_LABELS[item.ownKind];
+  if(item.turning === undefined) return kind;
+  if(item.ownKind === 'birthday') return kind + ' · ' + item.turning + ' нас хүрнэ';
+  if(item.ownKind === 'anniversary') return kind + ' · ' + item.turning + ' жил';
+  return kind;
+}
+function celRowHtml(item){
+  var isToday = item.daysUntil === 0 && !item.passed;
+  var soon = !item.passed && item.daysUntil <= 7;
+  var remindDue = item.ownId !== undefined && !item.passed && item.remindDays !== undefined && item.daysUntil <= item.remindDays;
+  var subtitle = celSubtitle(item);
+  var iconName = item.ownKind === 'birthday' ? 'cake' : item.ownKind === 'anniversary' ? 'heart' : 'sparkles';
+  var badges = item.sources.map(function(s){
+    return '<span class="cel-badge ' + s + '">' + esc(CEL_SOURCE_LABELS[s]) + '</span>';
+  }).join('');
+  var countClass = isToday ? 'today' : soon ? 'soon' : (!item.passed && item.daysUntil <= 30 ? 'month' : '');
+  var html = '<li class="cel-item' + (isToday ? ' is-today' : '') + (item.passed ? ' passed' : '') + '">'
+    + '<span class="cel-icon' + (isToday ? ' today' : soon ? ' soon' : '') + '">' + wxIcon(iconName, 19) + '</span>'
+    + '<div class="cel-body"><div class="cel-title-row"><span class="cel-title">' + esc(item.title) + '</span>'
+    + '<span class="cel-badges">' + badges + '</span></div>'
+    + (subtitle ? '<p class="cel-sub">' + esc(subtitle) + '</p>' : '')
+    + (item.note ? '<p class="cel-note">' + esc(item.note) + '</p>' : '')
+    + '<p class="cel-meta"><span class="cel-date">' + esc(celDateText(item)) + '</span>'
+    + '<span class="cel-count ' + countClass + '">' + esc(celCountdownText(item)) + '</span>'
+    + (remindDue && !isToday ? '<span class="cel-remind">' + wxIcon('bell', 13) + 'Бэлдэж эхлэх цаг боллоо</span>' : '')
+    + '</p>';
+  if(item.ownId !== undefined){
+    html += '<div class="cel-actions">'
+      + '<button type="button" class="btn small" onclick="editCelebration(' + item.ownId + ')" aria-label="' + esc(item.title) + ' өдрийг засах">' + wxIcon('pencil', 14) + 'Засах</button>';
+    if(celConfirmDeleteId === item.ownId){
+      html += '<button type="button" class="btn small cel-delete-confirm" onclick="deleteCelebration(' + item.ownId + ')">Тийм, устгах</button>'
+        + '<button type="button" class="btn small" onclick="cancelDeleteCelebration()">Болих</button>';
+    } else {
+      html += '<button type="button" class="btn small" style="color:var(--red)" onclick="askDeleteCelebration(' + item.ownId + ')" aria-label="' + esc(item.title) + ' өдрийг устгах">' + wxIcon('trash', 14) + 'Устгах</button>';
+    }
+    html += '</div>';
+  }
+  return html + '</div></li>';
+}
+function renderCelebrations(){
+  var wrap = $('celListWrap'); if(!wrap) return;
+  var today = celStartOfDay(new Date());
+  var builtIns = celUpcomingBuiltIns(today);
+  var ownItems = celebrations.map(function(row){ return celOwnOccurrence(row, today); });
+  var upcoming = builtIns.concat(ownItems.filter(function(i){ return !i.passed; }))
+    .sort(function(a, b){ return a.daysUntil - b.daysUntil || a.start - b.start; });
+  var passed = ownItems.filter(function(i){ return i.passed; })
+    .sort(function(a, b){ return b.start - a.start; });
+
+  var notice = $('celNotice');
+  if(notice) notice.innerHTML = celNoticeText
+    ? '<div class="card cel-notice" role="status" style="margin-bottom:0"><p style="margin:0">' + esc(celNoticeText) + '</p></div>' : '';
+
+  var todayItems = upcoming.filter(function(i){ return i.daysUntil === 0; });
+  var todayBox = $('celToday');
+  if(todayBox){
+    todayBox.innerHTML = todayItems.length
+      ? '<div class="cel-today" role="status"><p class="ct-title">Өнөөдөр баяртай өдөр байна!</p>'
+        + '<p style="margin-top:2px">' + esc(todayItems.map(function(i){ return i.title; }).join(' · ')) + ' — сайхан баярлаарай.</p></div>'
+      : '';
+  }
+
+  var ownCount = $('celOwnCount');
+  if(ownCount) ownCount.textContent = ownItems.length ? ' (' + ownItems.length + ')' : '';
+  var filterBtns = document.querySelectorAll('[data-cel-filter]');
+  for(var i=0;i<filterBtns.length;i++){
+    var active = filterBtns[i].getAttribute('data-cel-filter') === celFilter;
+    filterBtns[i].classList.toggle('active', active);
+    filterBtns[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  var filtered;
+  if(celFilter === 'today') filtered = upcoming.filter(function(i){ return i.daysUntil === 0; });
+  else if(celFilter === 'week') filtered = upcoming.filter(function(i){ return i.daysUntil <= 7; });
+  else if(celFilter === 'month') filtered = upcoming.filter(function(i){ return i.daysUntil <= 30; });
+  else if(celFilter === 'own') filtered = upcoming.filter(function(i){ return i.ownId !== undefined; }).concat(passed);
+  else if(celFilter === 'cz') filtered = upcoming.filter(function(i){ return i.sources.indexOf('cz') !== -1; });
+  else if(celFilter === 'mn') filtered = upcoming.filter(function(i){ return i.sources.indexOf('mn') !== -1; });
+  else filtered = upcoming;
+
+  if(!filtered.length){
+    var emptyTitle = celFilter === 'own' ? 'Өөрийн өдөр хараахан нэмээгүй байна'
+      : celFilter === 'today' ? 'Өнөөдөр баяр алга байна'
+      : celFilter === 'week' ? 'Ойрын 7 хоногт баяр алга байна' : 'Энэ шүүлтээр өдөр алга байна';
+    var emptyText = celFilter === 'own'
+      ? '«Өөрийн өдөр нэмэх» товчоор гэр бүлийн төрсөн өдөр, ойн өдрөө нэмээрэй.'
+      : 'Дараагийн баяр хүртэл тайван өдрүүд байна.';
+    wrap.innerHTML = '<div class="card" style="text-align:center"><p style="margin:0"><b>' + esc(emptyTitle) + '</b></p>'
+      + '<p class="muted" style="margin:6px 0 0">' + esc(emptyText) + '</p></div>';
+  } else {
+    var visible = celShowAll ? filtered : filtered.slice(0, 12);
+    wrap.innerHTML = '<ul class="cel-list">' + visible.map(celRowHtml).join('') + '</ul>';
+  }
+
+  var showWrap = $('celShowAllWrap');
+  if(showWrap){
+    showWrap.innerHTML = filtered.length > 12
+      ? '<button type="button" class="btn cel-showall" onclick="toggleCelebrationsShowAll()" aria-expanded="' + (celShowAll ? 'true' : 'false') + '">'
+        + (celShowAll ? 'Хураах ' + wxIcon('chevronUp', 17) : 'Бүх хуваарийг харах (' + filtered.length + ') ' + wxIcon('chevronDown', 17))
+        + '</button>'
+      : '';
+  }
+}
+function setCelebrationFilter(f){
+  celFilter = f; celShowAll = false; celConfirmDeleteId = null;
+  renderCelebrations();
+}
+function toggleCelebrationsShowAll(){ celShowAll = !celShowAll; renderCelebrations(); }
+function setCelebrationRepeat(v){
+  celRepeatYearly = !!v;
+  var btn = $('btnCelRepeat'); if(!btn) return;
+  btn.classList.toggle('active', celRepeatYearly);
+  btn.setAttribute('aria-pressed', celRepeatYearly ? 'true' : 'false');
+  btn.textContent = celRepeatYearly ? '↻ Жил бүр давтагдана ✓' : '↻ Жил бүр давтахгүй (нэг удаа)';
+}
+function toggleCelebrationRepeat(){ setCelebrationRepeat(!celRepeatYearly); }
+function resetCelebrationForm(){
+  celEditingId = null;
+  var form = $('celForm'); if(form) form.reset();
+  var remind = $('celRemind'); if(remind) remind.value = '7';
+  setCelebrationRepeat(true);
+  var err = $('celFormError'); if(err) err.innerHTML = '';
+  var title = $('celFormTitle'); if(title) title.textContent = 'Өөрийн баярын өдөр нэмэх';
+  var save = $('btnCelSave'); if(save) save.textContent = 'Нэмэх';
+}
+function toggleCelebrationForm(){
+  var card = $('celFormCard'); if(!card) return;
+  var willOpen = card.classList.contains('hidden');
+  if(willOpen) resetCelebrationForm();
+  card.classList.toggle('hidden', !willOpen);
+  var btn = $('btnCelAdd'); if(btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  if(willOpen){ var t = $('celTitle'); if(t) t.focus(); }
+}
+function closeCelebrationForm(){
+  var card = $('celFormCard'); if(card) card.classList.add('hidden');
+  var btn = $('btnCelAdd'); if(btn) btn.setAttribute('aria-expanded', 'false');
+  resetCelebrationForm();
+}
+function saveCelebration(ev){
+  ev.preventDefault();
+  var title = $('celTitle').value.trim();
+  var dateOn = $('celDate').value;
+  var err = $('celFormError');
+  function fail(msg){
+    if(err) err.innerHTML = '<span class="pill" style="background:var(--red-soft); color:var(--red)">' + esc(msg) + '</span>';
+    return false;
+  }
+  if(!title) return fail('Өдрийнхөө нэрийг оруулна уу. Жишээ нь: «Хакугийн төрсөн өдөр»');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dateOn)) return fail('Огноогоо сонгоно уу.');
+  var p = dateOn.split('-').map(Number);
+  var check = new Date(p[0], p[1] - 1, p[2]);
+  if(check.getFullYear() !== p[0] || check.getMonth() !== p[1] - 1 || check.getDate() !== p[2]) return fail('Огноо буруу байна. Дахин шалгаарай.');
+  var data = {
+    title:title.slice(0, 120), kind:$('celKind').value, dateOn:dateOn,
+    repeatYearly:celRepeatYearly, remindDays:Number($('celRemind').value) || 0,
+    note:$('celNote').value.trim().slice(0, 200)
+  };
+  var wasEditing = celEditingId !== null;
+  if(wasEditing){
+    celebrations.forEach(function(row){ if(row.id === celEditingId) Object.assign(row, data); });
+  } else {
+    data.id = nextCelebrationId++;
+    celebrations.push(data);
+  }
+  celNoticeText = wasEditing ? 'Өдрийг заслаа.' : 'Өдрийг нэмлээ. Баяр ойртоход энд харагдана.';
+  saveState();
+  closeCelebrationForm();
+  celFilter = 'own'; celShowAll = false; celConfirmDeleteId = null;
+  renderCelebrations();
+  return false;
+}
+function editCelebration(id){
+  var row = null;
+  celebrations.forEach(function(r){ if(r.id === id) row = r; });
+  if(!row) return;
+  celEditingId = id;
+  $('celTitle').value = row.title;
+  $('celKind').value = row.kind;
+  $('celDate').value = row.dateOn;
+  $('celRemind').value = String(row.remindDays);
+  $('celNote').value = row.note || '';
+  setCelebrationRepeat(row.repeatYearly);
+  var err = $('celFormError'); if(err) err.innerHTML = '';
+  $('celFormTitle').textContent = 'Өдөр засах';
+  $('btnCelSave').textContent = 'Засч хадгалах';
+  var card = $('celFormCard'); card.classList.remove('hidden');
+  var btn = $('btnCelAdd'); if(btn) btn.setAttribute('aria-expanded', 'true');
+  card.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function askDeleteCelebration(id){ celConfirmDeleteId = id; renderCelebrations(); }
+function cancelDeleteCelebration(){ celConfirmDeleteId = null; renderCelebrations(); }
+function deleteCelebration(id){
+  celebrations = celebrations.filter(function(r){ return r.id !== id; });
+  if(celEditingId === id) closeCelebrationForm();
+  celConfirmDeleteId = null;
+  celNoticeText = 'Өдрийг устгалаа.';
+  saveState();
+  renderCelebrations();
+}
+function renderHome(){
+  renderHomeHeader();
+  renderWeather();
+  renderCelebrations();
+}
+
 /* ================= WIDGET ================= */
 function renderWidget(){
   var y = nowD.getFullYear(), m = nowD.getMonth();
@@ -1778,6 +2716,10 @@ renderExpenses();
 setLearnLang(learnLang || 'en');
 renderProgress();
 refreshInstallCard();
+renderHome();
+if(document.documentElement.dataset.hatchView !== 'widget') fetchWeather(false);
+window.__nestlyBooted = true;
+var _bootEl = $('bootLoading'); if(_bootEl) _bootEl.classList.add('hidden');
 </script>
 </body>
 </html>
